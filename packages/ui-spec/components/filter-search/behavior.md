@@ -180,12 +180,16 @@ Unlisted fields and non-array values render as grouped chips. Their label
 formatter receives the full field value. For split chips it receives the
 individual value.
 
-### The remove-filter label is overridable
+### Grouped and split remove labels are independently overridable
 
 **Given** a FilterSearchAppliedFilters rendered with a `getRemoveFilterLabel`
 **When** it renders
-**Then** each chip's remove control uses the given label instead of the
-English default `"Remove <key> filter"`
+**Then** grouped chips use the given label instead of the English default
+`"Remove <key> filter"`.
+
+**Given** an opted-in field with a `getRemoveFilterValueLabel` callback
+**When** it renders
+**Then** each split chip uses the label given for its selected value.
 
 ### Clears all filters when Reset filters is pressed
 

@@ -297,13 +297,33 @@ const FilterSearchFilters = React.forwardRef<
 );
 FilterSearchFilters.displayName = 'FilterSearchFilters';
 
+function formatFilterObject(value: object): string {
+  try {
+    return JSON.stringify(value) ?? String(value);
+  } catch {
+    return '[object Object]';
+  }
+}
+
 function defaultFilterChipLabel(key: string, value: unknown): string {
   const text = Array.isArray(value)
     ? value.map((entry) => String(entry)).join(', ')
     : typeof value === 'object' && value !== null
-      ? JSON.stringify(value)
+      ? formatFilterObject(value)
       : String(value);
   return `${key}: ${text}`;
+}
+
+function defaultFilterValueRemoveLabel(
+  key: string,
+  value: unknown,
+  chipLabel: React.ReactNode
+): string {
+  const text =
+    typeof chipLabel === 'string' && chipLabel.trim()
+      ? chipLabel
+      : defaultFilterChipLabel(key, value);
+  return `Remove ${text}`;
 }
 
 export interface FilterSearchAppliedFiltersProps extends Omit<
@@ -320,7 +340,7 @@ export interface FilterSearchAppliedFiltersProps extends Omit<
   getFilterChipLabel?: (key: string, value: unknown) => React.ReactNode;
   /** Format a grouped chip's remove-button label. Defaults to `"Remove <key> filter"`. */
   getRemoveFilterLabel?: (key: string) => string;
-  /** Format a split chip's remove-button label. Defaults to `"Remove <key>: <value>"`. */
+  /** Format a split chip's remove-button label. Defaults to `"Remove <chip label>"` for text labels. */
   getRemoveFilterValueLabel?: (key: string, value: unknown) => string;
   /** Label for the "Reset filters" action. */
   resetFiltersLabel?: React.ReactNode;
@@ -348,8 +368,7 @@ const FilterSearchAppliedFilters = React.forwardRef<
       splitFilterKeys,
       getFilterChipLabel = defaultFilterChipLabel,
       getRemoveFilterLabel = (key) => `Remove ${key} filter`,
-      getRemoveFilterValueLabel = (key, value) =>
-        `Remove ${defaultFilterChipLabel(key, value)}`,
+      getRemoveFilterValueLabel,
       resetFiltersLabel = 'Reset filters',
       ...props
     },
@@ -357,14 +376,18 @@ const FilterSearchAppliedFilters = React.forwardRef<
   ) => {
     const listRef = React.useRef<HTMLDivElement>(null);
     const chips = Object.entries(filters).flatMap<AppliedFilterChip>(
-      ([field, value]) =>
-        splitFilterKeys?.includes(field) && Array.isArray(value)
-          ? value.map((entry: unknown, index) => ({
-              field,
-              value: entry,
-              selection: { values: value, index },
-            }))
-          : [{ field, value }]
+      ([field, value]) => {
+        if (!splitFilterKeys?.includes(field) || !Array.isArray(value)) {
+          return [{ field, value }];
+        }
+        // Match chip keys to the positions in the compact array emitted on removal.
+        const values: unknown[] = value.filter(() => true);
+        return values.map((entry, index) => ({
+          field,
+          value: entry,
+          selection: { values, index },
+        }));
+      }
     );
     if (chips.length === 0) return null;
 
@@ -398,21 +421,24 @@ const FilterSearchAppliedFilters = React.forwardRef<
     return (
       <FilterChips ref={ref} className={className} {...props}>
         <FilterChipsList ref={listRef}>
-          {chips.map((chip, chipIndex) => (
-            <Chip
-              key={JSON.stringify([chip.field, chip.selection?.index])}
-              data-filter-chip=""
-              variant="removable"
-              onRemove={() => handleRemove(chip, chipIndex)}
-              removeLabel={
-                chip.selection
-                  ? getRemoveFilterValueLabel(chip.field, chip.value)
-                  : getRemoveFilterLabel(chip.field)
-              }
-            >
-              {getFilterChipLabel(chip.field, chip.value)}
-            </Chip>
-          ))}
+          {chips.map((chip, chipIndex) => {
+            const label = getFilterChipLabel(chip.field, chip.value);
+            const removeLabel = chip.selection
+              ? (getRemoveFilterValueLabel?.(chip.field, chip.value) ??
+                defaultFilterValueRemoveLabel(chip.field, chip.value, label))
+              : getRemoveFilterLabel(chip.field);
+            return (
+              <Chip
+                key={JSON.stringify([chip.field, chip.selection?.index])}
+                data-filter-chip=""
+                variant="removable"
+                onRemove={() => handleRemove(chip, chipIndex)}
+                removeLabel={removeLabel}
+              >
+                {label}
+              </Chip>
+            );
+          })}
           <FilterChipsReset onClick={() => onValueChange({})}>
             {resetFiltersLabel}
           </FilterChipsReset>

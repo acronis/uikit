@@ -655,9 +655,15 @@ describe('FilterSearchAppliedFilters', () => {
     expect(screen.getByText('status: active, pending')).toBeInTheDocument();
   });
 
-  it('removes one selected value at a time and keeps keyboard focus in the row', async () => {
+  it.each([
+    { kind: 'dense', values: ['Partner', 'Folder'] },
+    {
+      kind: 'sparse',
+      values: new Array<string>(1).concat('Partner', 'Folder'),
+    },
+  ])('keeps focus when removing from a $kind array', async ({ values }) => {
     const user = userEvent.setup();
-    const selections = Object.freeze(['Partner', 'Folder']);
+    const selections = Object.freeze(values);
     const onValueChange = vi.fn();
 
     function Example() {
@@ -739,6 +745,58 @@ describe('FilterSearchAppliedFilters', () => {
     );
 
     expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
+  it('uses visible text to name split remove buttons for non-JSON values', () => {
+    const folder = { label: 'Folder' };
+    Object.assign(folder, { parent: folder });
+
+    render(
+      <FilterSearchAppliedFilters
+        filters={{ Type: [{ id: 1n, label: 'Partner' }, folder] }}
+        splitFilterKeys={['Type']}
+        onValueChange={() => {}}
+        getFilterChipLabel={(_, value) => (value as { label: string }).label}
+      />
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Remove Partner' })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove Folder' })
+    ).toBeInTheDocument();
+  });
+
+  it('falls back to a readable label when a split object cannot be serialized', () => {
+    render(
+      <FilterSearchAppliedFilters
+        filters={{ Type: [{ id: 1n }] }}
+        splitFilterKeys={['Type']}
+        onValueChange={() => {}}
+      />
+    );
+
+    expect(screen.getByText('Type: [object Object]')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove Type: [object Object]' })
+    ).toBeInTheDocument();
+  });
+
+  it('uses a safe remove label for a rich chip label and non-JSON value', () => {
+    render(
+      <FilterSearchAppliedFilters
+        filters={{ Type: [{ id: 1n }] }}
+        splitFilterKeys={['Type']}
+        onValueChange={() => {}}
+        getFilterChipLabel={() => <strong>Partner</strong>}
+      />
+    );
+
+    expect(screen.getByText('Partner')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove Type: [object Object]' })
+    ).toBeInTheDocument();
   });
 
   it('formats split values and grouped fields separately and resets both', async () => {

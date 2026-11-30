@@ -57,8 +57,10 @@ the next chip's remove button or to the previous chip at the end of the row.
    (`aria-haspopup`/`aria-expanded`, from Base UI's `PopoverTrigger`).
 5. Each removable chip's remove control names its target. Grouped chips
    default to `"Remove <key> filter"` and use `getRemoveFilterLabel(key)` for
-   localization. Split chips default to `"Remove <key>: <value>"` and use
-   `getRemoveFilterValueLabel(key, value)` for localization.
+   localization. Split chips default to `"Remove <chip label>"` for a text
+   label and fall back to `"Remove <key>: <value>"` otherwise. Set
+   `getRemoveFilterValueLabel(key, value)` to localize the full name or
+   describe a value represented by rich content.
 
 ---
 
