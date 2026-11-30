@@ -51,7 +51,7 @@ everything immediately (no popover involved). It's a separate component,
 rendered as a sibling row **below** `FilterSearch`, and renders nothing when
 there are no chips to show. By default, each field gets one chip. Labels
 use `"<key>: <value>"`, with arrays joined by `", "` and objects formatted
-as JSON.
+as JSON when possible.
 
 Pass `splitFilterKeys={['type']}` to show one chip per selected type. For
 `{ type: ['partner', 'folder'] }`, removing the Partner chip leaves
@@ -61,7 +61,9 @@ arrays in opted-in fields contribute no chips.
 `getFilterChipLabel(key, value)` receives the individual value for a split
 chip and the entire field value for a grouped chip. Localize the remove
 button with `getRemoveFilterValueLabel(key, value)` for split chips and
-`getRemoveFilterLabel(key)` for grouped chips. The row's
+`getRemoveFilterLabel(key)` for grouped chips. The default remove button
+for a split chip uses its text label when available. Supply the split
+formatter to give a rich label a descriptive accessible name. The row's
 `resetFiltersLabel` is independent from the popover's label.
 
 Filter fields are supplied as plain `children` inside `FilterSearchFilters`.

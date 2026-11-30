@@ -149,10 +149,11 @@ contract:
     - name: getRemoveFilterValueLabel
       type: '(key: string, value: unknown) => string'
       required: false
-      default: 'defaults to "Remove <key>: <value>"'
+      default: 'defaults to "Remove <chip label>" for text labels'
       description: >-
         `FilterSearchAppliedFilters` only. Format a split chip’s remove-button
-        accessible label. Include the individual value so users can identify it.
+        accessible label. Include the individual value so users can identify
+        it. The fallback for rich labels uses the formatted field and value.
 
   events: []
 
