@@ -24,15 +24,16 @@ and an `aria-label` via props.
 
 Keyboard interaction is handled by the child components:
 
-| Component                    | Key         | Action                                        |
-| ---------------------------- | ----------- | --------------------------------------------- |
-| Search                       | Tab         | Focuses the search input                      |
-| ButtonMenu                   | Enter       | Opens/closes the filter menu                  |
-| Select                       | Enter       | Opens the select dropdown                     |
-| Button                       | Enter       | Activates the action                          |
-| `FilterSearchFilters`        | Enter/Space | Opens/closes the filter popover               |
-| `FilterSearchFilters`        | Escape      | Closes the popover and reverts the draft      |
-| `FilterSearchAppliedFilters` | Tab         | Moves between chips' remove buttons and Reset |
+| Component                    | Key         | Action                                          |
+| ---------------------------- | ----------- | ----------------------------------------------- |
+| Search                       | Tab         | Focuses the search input                        |
+| ButtonMenu                   | Enter       | Opens/closes the filter menu                    |
+| Select                       | Enter       | Opens the select dropdown                       |
+| Button                       | Enter       | Activates the action                            |
+| `FilterSearchFilters`        | Enter/Space | Opens/closes the filter popover                 |
+| `FilterSearchFilters`        | Escape      | Closes the popover and reverts the draft        |
+| `FilterSearchAppliedFilters` | Tab         | Moves between chips' remove buttons and Reset   |
+| `FilterSearchAppliedFilters` | Enter/Space | Removes the value or field for the focused chip |
 
 The toolbar itself does not manage focus — children follow their own focus
 patterns. If `role="toolbar"` is applied, arrow-key navigation between
@@ -41,6 +42,9 @@ children is the consumer's responsibility.
 `FilterSearchFilters`'s popover uses Base UI's `Popover` primitive, which
 provides standard dialog-like focus trapping and restores focus to the
 trigger on close (Apply, Cancel, outside-press, or Escape).
+
+When another chip remains after removing a focused split chip, focus moves to
+the next chip's remove button or to the previous chip at the end of the row.
 
 ---
 
@@ -51,10 +55,10 @@ trigger on close (Apply, Cancel, outside-press, or Escape).
 3. Action buttons should have descriptive labels.
 4. `FilterSearchFilters`'s trigger announces its expanded state
    (`aria-haspopup`/`aria-expanded`, from Base UI's `PopoverTrigger`).
-5. Each removable chip's remove control has an explicit `aria-label`
-   (`"Remove <key> filter"` by default, overridable via
-   `getRemoveFilterLabel(key)`), so a screen reader announces which filter a
-   given remove button drops.
+5. Each removable chip's remove control names its target. Grouped chips
+   default to `"Remove <key> filter"` and use `getRemoveFilterLabel(key)` for
+   localization. Split chips default to `"Remove <key>: <value>"` and use
+   `getRemoveFilterValueLabel(key, value)` for localization.
 
 ---
 

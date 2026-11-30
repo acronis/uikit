@@ -145,6 +145,9 @@ underlying popover
 **When** it renders
 **Then** nothing is rendered
 
+An opted-in empty array contributes no chips and likewise does not render a
+row on its own.
+
 ### Renders one removable chip per applied filter plus a Reset filters action
 
 **Given** a FilterSearchAppliedFilters with applied filters (e.g. `status: "active"`, `type: "server"`)
@@ -160,6 +163,22 @@ underlying popover
 **Given** a FilterSearchAppliedFilters with applied filters
 **When** a chip's remove control is clicked (e.g. "Remove status filter")
 **Then** `onValueChange` fires with that key dropped
+
+### Renders and removes one chip per value for opted-in fields
+
+**Given** `filters={{ Type: ['Partner', 'Folder'], Status: 'Active' }}` and
+`splitFilterKeys={['Type']}`
+**When** the row renders
+**Then** it shows `Type: Partner` and `Type: Folder` alongside the grouped
+`Status: Active` chip. The chips wrap onto additional lines at narrow widths.
+
+**When** the Partner chip is removed
+**Then** `onValueChange` emits `{ Type: ['Folder'], Status: 'Active' }`
+**And** removing the final Folder chip emits `{ Status: 'Active' }`.
+
+Unlisted fields and non-array values render as grouped chips. Their label
+formatter receives the full field value. For split chips it receives the
+individual value.
 
 ### The remove-filter label is overridable
 

@@ -24,11 +24,11 @@ The component never clips a chip and never scrolls; the row grows taller instead
 **Then** the chip truncates its own label with an ellipsis rather than pushing the
 row wider — see Chip's spec.
 
-## Removing a single filter
+## Removing a field or value
 
 **Given** a removable `Chip` inside the list
 **When** the user presses the chip's × button
-**Then** the chip emits `remove`; the consumer drops that filter from its state
+**Then** the chip emits `remove`; the consumer drops that field or value from its state
 and the chip disappears on the next render, with the remaining chips reflowing to
 close the gap. `FilterChips` does not remove the chip itself.
 

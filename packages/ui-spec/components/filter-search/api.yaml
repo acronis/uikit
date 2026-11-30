@@ -121,22 +121,38 @@ contract:
       required: true
       description: >-
         `FilterSearchAppliedFilters` only. The currently applied filter
-        values, keyed by an arbitrary consumer-chosen id. Renders nothing
-        when empty.
+        values, keyed by an arbitrary consumer-chosen id. Renders nothing when
+        there are no chips, including when all entries are opted-in empty arrays.
+    - name: splitFilterKeys
+      type: 'readonly string[]'
+      required: false
+      description: >-
+        `FilterSearchAppliedFilters` only. Array-valued fields with these keys
+        render one removable chip per selected value. Removing one preserves
+        the remaining array entries in order and drops the key when the last
+        value is removed. Other fields render one chip for the whole field.
     - name: getFilterChipLabel
       type: '(key: string, value: unknown) => ReactNode'
       required: false
       default: 'defaults to "<key>: <value>"'
       description: >-
         `FilterSearchAppliedFilters` only. Format an applied-filter chip's
-        label. Defaults to `"<key>: <value>"` (array values joined with ", ").
+        label. Receives the individual value for a split chip and the full
+        field value for a grouped chip (grouped arrays join with ", " by default).
     - name: getRemoveFilterLabel
       type: '(key: string) => string'
       required: false
       default: 'defaults to "Remove <key> filter"'
       description: >-
         `FilterSearchAppliedFilters` only. Format a filter chip's
-        remove-button accessible label. Override to localize.
+        remove-button accessible label for grouped chips. Override to localize.
+    - name: getRemoveFilterValueLabel
+      type: '(key: string, value: unknown) => string'
+      required: false
+      default: 'defaults to "Remove <key>: <value>"'
+      description: >-
+        `FilterSearchAppliedFilters` only. Format a split chip’s remove-button
+        accessible label. Include the individual value so users can identify it.
 
   events: []
 

@@ -25,7 +25,8 @@ chips are `Chip`s you pass in, and the reset action is a ghost `Button`.
   for that.
 - **When you just want the row wired to a filter record.** Use
   `FilterSearchAppliedFilters`, which renders through these parts and derives the
-  chips from a `filters` object, including hiding itself when the object is empty.
+  chips from a `filters` object. It can show one chip per field or split the
+  values of selected multi-select fields, and hides the row when no chips render.
 - **For a single chip, or for chips that select rather than remove.** Use `Chip`
   directly (`variant="selectable"` / `variant="operational"`).
 - **As a general tag row.** The group is named "Applied filters" and the reset

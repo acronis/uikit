@@ -94,7 +94,8 @@ parts:
   - id: applied-filters
     description: >-
       Root of `FilterSearchAppliedFilters` — a flex-wrap row of removable
-      `chip`s (one per applied filter) plus a "Reset filters" action that
+      `chip`s (one per field by default, one per value for opted-in arrays)
+      plus a "Reset filters" action that
       clears all filters immediately (no popover involved). A sibling of
       `FilterSearch`'s root, rendered below it, not a child. Renders nothing
       when there are no applied filters. The row itself is `FilterChips`,
@@ -102,12 +103,12 @@ parts:
       only adds the data-driven derivation from the `filters` record.
     element: div
     optional: true
-    visible_when: '`filters` (its own prop) has one or more keys'
+    visible_when: at least one applied filter chip is rendered
   - id: chip
     description: >-
-      One removable `Chip` (`variant="removable"`) per applied filter, inside
-      `applied-filters`. Removing a chip drops that key from the applied
-      filters.
+      Removable `Chip` (`variant="removable"`) inside `applied-filters`.
+      Removing a grouped chip drops its key. Removing a split chip drops
+      its value and drops the key once its array is empty.
     element: span
     optional: true
 
@@ -134,7 +135,7 @@ states:
         filters-footer,
       ]
   - id: filters-applied
-    trigger: "`FilterSearchAppliedFilters`'s `filters` prop has one or more keys"
+    trigger: at least one applied filter chip is rendered
     kind: prop
     prop: filters
     affects: [applied-filters, chip]
