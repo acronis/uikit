@@ -1,9 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import {
-  BuildingIcon,
-} from '@acronis-platform/icons-react/stroke-mono';
+import { BuildingIcon } from '@acronis-platform/icons-react/stroke-mono';
 import {
   FilterSearch,
   FilterSearchAppliedFilters,
@@ -21,7 +19,6 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-  Separator,
   useFilterSearchFilters,
 } from '@acronis-platform/ui-react';
 
@@ -31,7 +28,13 @@ const TENANT_ITEMS = {
   globex: 'Globex Inc',
 };
 
-const TYPE_ITEMS = { all: 'All', device: 'Device', workload: 'Workload' };
+const TYPE_ITEMS = {
+  root: 'Root',
+  partner: 'Partner',
+  folder: 'Folder',
+  unit: 'Unit',
+};
+type TenantType = keyof typeof TYPE_ITEMS;
 const PRICING_ITEMS = { all: 'All', trial: 'Trial', paid: 'Paid' };
 const STATUS_ITEMS = { all: 'All', active: 'Active', disabled: 'Disabled' };
 
@@ -50,7 +53,9 @@ function SelectField({
     <InputSelect
       items={items}
       value={value}
-      onValueChange={(next) => setFilter(filterKey, next === 'all' ? undefined : next)}
+      onValueChange={(next) =>
+        setFilter(filterKey, next === 'all' ? undefined : next)
+      }
     >
       <InputSelectField>
         <InputSelectLabel>{label}</InputSelectLabel>
@@ -69,12 +74,47 @@ function SelectField({
   );
 }
 
-function DeviceFilterFields() {
+function TypeField() {
+  const { filters, setFilter } = useFilterSearchFilters();
+  const selected = Array.isArray(filters.type)
+    ? (filters.type as TenantType[])
+    : [];
+
+  return (
+    <InputSelect<TenantType, true>
+      items={TYPE_ITEMS}
+      multiple
+      value={selected}
+      onValueChange={(next) =>
+        setFilter('type', next.length ? next : undefined)
+      }
+    >
+      <InputSelectField>
+        <InputSelectLabel>Type</InputSelectLabel>
+        <InputSelectTrigger>
+          <InputSelectValue placeholder="All types" />
+        </InputSelectTrigger>
+      </InputSelectField>
+      <InputSelectContent>
+        {Object.entries(TYPE_ITEMS).map(([value, label]) => (
+          <InputSelectItem key={value} value={value}>
+            {label}
+          </InputSelectItem>
+        ))}
+      </InputSelectContent>
+    </InputSelect>
+  );
+}
+
+function ClientFilterFields() {
   return (
     <>
-      <SelectField filterKey="type" label="Type" items={TYPE_ITEMS} />
-      <SelectField filterKey="pricingMode" label="Pricing mode" items={PRICING_ITEMS} />
-      <Separator />
+      <TypeField />
+      <SelectField
+        filterKey="pricingMode"
+        label="Pricing mode"
+        items={PRICING_ITEMS}
+      />
       <SelectField filterKey="status" label="Status" items={STATUS_ITEMS} />
     </>
   );
@@ -86,8 +126,20 @@ const FILTER_LABEL_BY_KEY: Record<string, string> = {
   status: 'Status',
 };
 
+const FILTER_OPTIONS: Record<string, Record<string, string>> = {
+  type: TYPE_ITEMS,
+  pricingMode: PRICING_ITEMS,
+  status: STATUS_ITEMS,
+};
+
+function formatFilterLabel(key: string, value: unknown): string {
+  const option = String(value);
+  return `${FILTER_LABEL_BY_KEY[key] ?? key}: ${FILTER_OPTIONS[key]?.[option] ?? option}`;
+}
+
 export function FilterSearchDemo() {
   const [filters, setFilters] = useState<Record<string, unknown>>({
+    type: ['partner', 'folder'],
     pricingMode: 'trial',
   });
 
@@ -117,14 +169,16 @@ export function FilterSearchDemo() {
           onValueChange={setFilters}
           label="Table filters"
         >
-          <DeviceFilterFields />
+          <ClientFilterFields />
         </FilterSearchFilters>
       </FilterSearch>
       <FilterSearchAppliedFilters
         filters={filters}
+        splitFilterKeys={['type']}
         onValueChange={setFilters}
-        getFilterChipLabel={(key, value) =>
-          `${FILTER_LABEL_BY_KEY[key] ?? key}: ${String(value)}`
+        getFilterChipLabel={formatFilterLabel}
+        getRemoveFilterValueLabel={(key, value) =>
+          `Remove ${formatFilterLabel(key, value)}`
         }
       />
     </div>

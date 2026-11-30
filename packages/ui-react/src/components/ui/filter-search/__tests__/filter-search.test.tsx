@@ -457,7 +457,8 @@ async function openBothPopovers(user: ReturnType<typeof userEvent.setup>) {
 // DateRangePicker's CalendarPanel). Both popups render "Cancel"/"Apply" buttons
 // (CalendarPanel's own footer mirrors the outer's), so those labels are never
 // queried unscoped while both are open.
-const outerOpen = () => screen.queryByRole('button', { name: 'Reset filters' }) !== null;
+const outerOpen = () =>
+  screen.queryByRole('button', { name: 'Reset filters' }) !== null;
 const innerOpen = () => screen.queryAllByRole('grid').length > 0;
 
 describe('FilterSearchFilters nested popover (DateRangePicker field)', () => {
@@ -652,6 +653,157 @@ describe('FilterSearchAppliedFilters', () => {
       />
     );
     expect(screen.getByText('status: active, pending')).toBeInTheDocument();
+  });
+
+  it('removes one selected value at a time and keeps keyboard focus in the row', async () => {
+    const user = userEvent.setup();
+    const selections = Object.freeze(['Partner', 'Folder']);
+    const onValueChange = vi.fn();
+
+    function Example() {
+      const [filters, setFilters] = useState<Record<string, unknown>>({
+        Type: selections,
+        Status: 'Active',
+      });
+      return (
+        <FilterSearchAppliedFilters
+          filters={filters}
+          splitFilterKeys={['Type']}
+          onValueChange={(next) => {
+            onValueChange(next);
+            setFilters(next);
+          }}
+        />
+      );
+    }
+
+    render(<Example />);
+    expect(screen.getByText('Type: Partner')).toBeInTheDocument();
+    expect(screen.getByText('Type: Folder')).toBeInTheDocument();
+
+    await user.tab();
+    expect(
+      screen.getByRole('button', { name: 'Remove Type: Partner' })
+    ).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(onValueChange).toHaveBeenLastCalledWith({
+      Type: ['Folder'],
+      Status: 'Active',
+    });
+    expect(screen.queryByText('Type: Partner')).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove Type: Folder' })
+    ).toHaveFocus();
+
+    await user.keyboard(' ');
+    expect(onValueChange).toHaveBeenLastCalledWith({ Status: 'Active' });
+    expect(
+      screen.getByRole('button', { name: 'Remove Status filter' })
+    ).toHaveFocus();
+  });
+
+  it('focuses the previous chip when the last split chip in the row is removed', async () => {
+    const user = userEvent.setup();
+
+    function Example() {
+      const [filters, setFilters] = useState<Record<string, unknown>>({
+        Type: ['Partner', 'Folder'],
+      });
+      return (
+        <FilterSearchAppliedFilters
+          filters={filters}
+          splitFilterKeys={['Type']}
+          onValueChange={setFilters}
+        />
+      );
+    }
+
+    render(<Example />);
+    screen.getByRole('button', { name: 'Remove Type: Folder' }).focus();
+    await user.keyboard('{Enter}');
+
+    expect(
+      screen.getByRole('button', { name: 'Remove Type: Partner' })
+    ).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
+  it('ignores empty split arrays when deciding whether to render the row', () => {
+    render(
+      <FilterSearchAppliedFilters
+        filters={{ type: [] }}
+        splitFilterKeys={['type']}
+        onValueChange={() => {}}
+      />
+    );
+
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+  });
+
+  it('formats split values and grouped fields separately and resets both', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    const modes = ['trial', 'production'];
+    render(
+      <FilterSearchAppliedFilters
+        filters={{
+          type: ['partner', 'folder'],
+          mode: modes,
+          status: 'active',
+          empty: [],
+        }}
+        splitFilterKeys={['type', 'status', 'empty']}
+        onValueChange={onValueChange}
+        getFilterChipLabel={(key, value) => `${key}: ${String(value)}`}
+        getRemoveFilterLabel={(key) => `Effacer ${key}`}
+        getRemoveFilterValueLabel={(key, value) =>
+          `Effacer ${String(value)} de ${key}`
+        }
+        resetFiltersLabel="Tout effacer"
+      />
+    );
+
+    expect(screen.getByText('type: partner')).toBeInTheDocument();
+    expect(screen.getByText('mode: trial,production')).toBeInTheDocument();
+    expect(screen.queryByText('empty:')).not.toBeInTheDocument();
+    await user.click(
+      screen.getByRole('button', { name: 'Effacer folder de type' })
+    );
+    expect(onValueChange).toHaveBeenLastCalledWith({
+      type: ['partner'],
+      mode: modes,
+      status: 'active',
+      empty: [],
+    });
+    await user.click(screen.getByRole('button', { name: 'Effacer status' }));
+    expect(onValueChange).toHaveBeenLastCalledWith({
+      type: ['partner', 'folder'],
+      mode: modes,
+      empty: [],
+    });
+    await user.click(screen.getByRole('button', { name: 'Tout effacer' }));
+    expect(onValueChange).toHaveBeenLastCalledWith({});
+  });
+
+  it('removes one occurrence when selected values repeat', async () => {
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <FilterSearchAppliedFilters
+        filters={{ type: ['partner', 'folder', 'partner'] }}
+        splitFilterKeys={['type']}
+        onValueChange={onValueChange}
+      />
+    );
+
+    const [, lastPartner] = screen.getAllByRole('button', {
+      name: 'Remove type: partner',
+    });
+    await user.click(lastPartner);
+    expect(onValueChange).toHaveBeenCalledWith({
+      type: ['partner', 'folder'],
+    });
   });
 
   it('supports a custom chip label formatter', () => {

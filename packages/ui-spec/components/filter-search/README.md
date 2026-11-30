@@ -80,8 +80,10 @@ Group fields with a `Separator` between them as a layout convention.
   Disabled until the draft differs from the last-applied `value`.
 - **Cancel**, outside-press, and **Escape** revert the draft and close.
 - The footer's **Reset filters** clears the draft to empty (disabled when already empty).
-- `FilterSearchAppliedFilters` renders nothing when `filters` is empty; its own
-  **Reset filters** clears all filters immediately (no popover involved).
+- `FilterSearchAppliedFilters` renders one chip per field by default. Set
+  `splitFilterKeys` for multi-select fields whose values should appear and
+  be removed individually. The row hides when there are no chips, and its
+  **Reset filters** clears all applied fields immediately.
 - `FilterSearchFilters`'s popover is a `Popover`/`PopoverContent` under the
   hood, so it inherits that component's constrained-container behavior: for
   an isolated portal container (e.g. a shadow root), pass `portalContainer`

@@ -42,7 +42,7 @@ contract:
       description: >-
         On `FilterChips`, the `FilterChipsList` (plus anything a consumer places
         beside the whole list, separated by the root's 16px gap). On
-        `FilterChipsList`, one removable `Chip` per applied filter followed by an
+        `FilterChipsList`, removable `Chip`s for applied fields or values followed by an
         optional `FilterChipsReset`. On `FilterChipsReset`, the action's label,
         defaulting to "Reset filters".
 

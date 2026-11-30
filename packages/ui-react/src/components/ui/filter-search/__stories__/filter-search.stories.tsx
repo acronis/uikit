@@ -9,6 +9,7 @@ import {
   FilterSearchActions,
   FilterSearchAppliedFilters,
   FilterSearchFilters,
+  type FilterSearchAppliedFiltersProps,
   useFilterSearchFilters,
 } from '../filter-search';
 import { InputSearch as Search } from '../../input-search/input-search';
@@ -57,6 +58,7 @@ const meta = {
   },
   parameters: {
     layout: 'fullscreen',
+    docs: { source: { type: 'dynamic', excludeDecorators: true } },
   },
   decorators: [
     // FilterSearch itself carries no padding — outer spacing is the
@@ -266,6 +268,138 @@ export const WithFiltersAndChips: Story = {
   render: () => (
     <FilterSearchWithFiltersExample initialFilters={{ pricingMode: 'trial' }} />
   ),
+  parameters: {
+    docs: {
+      source: {
+        code: `<div className="flex flex-col gap-3">
+  <FilterSearch>
+    <Select items={tenantItems} defaultValue="acme">
+      <SelectTrigger className="w-56">
+        <BuildingIcon size={16} className="shrink-0" />
+        <SelectValue placeholder="All customers" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">All customers</SelectItem>
+        <SelectItem value="acme">Acme Corp</SelectItem>
+        <SelectItem value="globex">Globex Inc</SelectItem>
+      </SelectContent>
+    </Select>
+    <InputSearch placeholder="Enter text to filter" aria-label="Search" className="w-56" />
+    <FilterSearchFilters value={filters} onValueChange={setFilters} label="Table filters">
+      <DeviceFilterFields />
+    </FilterSearchFilters>
+  </FilterSearch>
+  <FilterSearchAppliedFilters
+    filters={filters}
+    onValueChange={setFilters}
+    getFilterChipLabel={getDeviceFilterChipLabel}
+  />
+</div>`,
+      },
+    },
+  },
+};
+
+const CLIENT_TYPES = ['Root', 'Partner', 'Folder', 'Unit', 'Customer'];
+
+function ClientTypeField() {
+  const { filters, setFilter } = useFilterSearchFilters();
+  const selected = (filters.Type as string[] | undefined) ?? [];
+
+  return (
+    <InputSelect<string, true>
+      multiple
+      value={selected}
+      onValueChange={(next) =>
+        setFilter('Type', next.length ? next : undefined)
+      }
+    >
+      <InputSelectField>
+        <InputSelectLabel>Type</InputSelectLabel>
+        <InputSelectTrigger>
+          <InputSelectValue placeholder="All types" />
+        </InputSelectTrigger>
+      </InputSelectField>
+      <InputSelectContent>
+        {CLIENT_TYPES.map((type) => (
+          <InputSelectItem key={type} value={type}>
+            {type}
+          </InputSelectItem>
+        ))}
+      </InputSelectContent>
+    </InputSelect>
+  );
+}
+
+function ClientTypeFiltersExample(
+  chipProps: Pick<FilterSearchAppliedFiltersProps, 'splitFilterKeys'>
+) {
+  const [filters, setFilters] = React.useState<Record<string, unknown>>({
+    Type: ['Root', 'Partner', 'Folder', 'Unit'],
+  });
+
+  return (
+    <div className="flex max-w-sm flex-col gap-3">
+      <FilterSearch>
+        <Search
+          placeholder="Search clients"
+          aria-label="Search clients"
+          className="w-56"
+        />
+        <FilterSearchFilters
+          value={filters}
+          onValueChange={setFilters}
+          label="Table filters"
+        >
+          <ClientTypeField />
+        </FilterSearchFilters>
+      </FilterSearch>
+      <FilterSearchAppliedFilters
+        filters={filters}
+        onValueChange={setFilters}
+        {...chipProps}
+      />
+    </div>
+  );
+}
+
+const splitTypeFilterKeys = ['Type'] as const;
+
+function clientTypeFiltersSource(splitFilterKeys?: readonly string[]): string {
+  const splitProp = splitFilterKeys
+    ? `\n    splitFilterKeys={${JSON.stringify(splitFilterKeys)}}`
+    : '';
+
+  return `<div className="flex max-w-sm flex-col gap-3">
+  <FilterSearch>
+    <InputSearch placeholder="Search clients" aria-label="Search clients" className="w-56" />
+    <FilterSearchFilters value={filters} onValueChange={setFilters} label="Table filters">
+      <ClientTypeField />
+    </FilterSearchFilters>
+  </FilterSearch>
+  <FilterSearchAppliedFilters
+    filters={filters}${splitProp}
+    onValueChange={setFilters}
+  />
+</div>`;
+}
+
+export const WithGroupedFilterChips: Story = {
+  name: 'With grouped filter chips (default)',
+  render: () => <ClientTypeFiltersExample />,
+  parameters: {
+    docs: { source: { code: clientTypeFiltersSource() } },
+  },
+};
+
+export const WithPerValueChips: Story = {
+  name: 'With per-value filter chips',
+  render: () => (
+    <ClientTypeFiltersExample splitFilterKeys={splitTypeFilterKeys} />
+  ),
+  parameters: {
+    docs: { source: { code: clientTypeFiltersSource(splitTypeFilterKeys) } },
+  },
 };
 
 // A date-range filter field bound to the draft via the context hook — the
@@ -374,8 +508,41 @@ function FilterSearchWithDateRangeExample() {
   );
 }
 
+const dateRangeDocs = {
+  source: {
+    code: `function PeriodFilterField() {
+  const { filters, setFilter } = useFilterSearchFilters();
+  return (
+    <DateRangePicker
+      label="Period"
+      placeholder="Select a date range"
+      value={(filters.period as DateRange | undefined) ?? {}}
+      onValueChange={(range) => setFilter('period', range.from ? range : undefined)}
+    />
+  );
+}
+
+<div className="flex flex-col gap-3">
+  <FilterSearch>
+    <InputSearch placeholder="Enter text to filter" aria-label="Search" className="w-56" />
+    <FilterSearchFilters value={filters} onValueChange={setFilters} label="Table filters">
+      <SelectField filterKey="status" label="Status" items={STATUS_ITEMS} />
+      <PeriodFilterField />
+    </FilterSearchFilters>
+  </FilterSearch>
+  <FilterSearchAppliedFilters
+    filters={filters}
+    onValueChange={setFilters}
+    getFilterChipLabel={getAlertsFilterChipLabel}
+  />
+  <code className="text-xs text-muted-foreground">?{query || '(empty)'}</code>
+</div>`,
+  },
+};
+
 export const WithDateRangeFilter: Story = {
   name: 'With date-range filter field',
+  parameters: { docs: dateRangeDocs },
   render: () => <FilterSearchWithDateRangeExample />,
 };
 
@@ -385,7 +552,10 @@ export const WithDateRangeFilter: Story = {
 // is required because both popovers portal outside `#storybook-root`.
 export const WithDateRangeFilterOpen: Story = {
   name: 'With date-range filter field (open)',
-  parameters: { snapshot: { fullPage: true, animationDelay: 400 } },
+  parameters: {
+    docs: dateRangeDocs,
+    snapshot: { fullPage: true, animationDelay: 400 },
+  },
   render: () => <FilterSearchWithDateRangeExample />,
   play: async () => {
     const body = within(document.body);
@@ -441,7 +611,27 @@ function ConstrainedPortalContainerExample() {
 
 export const InConstrainedPortalContainer: Story = {
   name: 'Inside a constrained portal container (regression)',
-  parameters: { snapshot: { fullPage: true, animationDelay: 400 } },
+  parameters: {
+    docs: {
+      source: {
+        code: `<div
+  ref={setMount}
+  className="relative h-40 w-72 overflow-hidden rounded border border-dashed border-border"
+>
+  {mount && (
+    <PortalContainerProvider container={mount}>
+      <div className="absolute inset-0 flex items-start justify-end p-2">
+        <FilterSearchFilters value={filters} onValueChange={setFilters} label="Table filters">
+          <SelectField filterKey="status" label="Status" items={STATUS_ITEMS} />
+        </FilterSearchFilters>
+      </div>
+    </PortalContainerProvider>
+  )}
+</div>`,
+      },
+    },
+    snapshot: { fullPage: true, animationDelay: 400 },
+  },
   render: () => <ConstrainedPortalContainerExample />,
   play: async () => {
     const body = within(document.body);

@@ -49,14 +49,20 @@ docs).
 removable chips, plus a top-level **Reset filters** action that clears
 everything immediately (no popover involved). It's a separate component,
 rendered as a sibling row **below** `FilterSearch`, and renders nothing when
-there are no applied filters. Chip labels default to `"<key>: <value>"` —
-array values are joined with `", "` and object values are JSON-stringified.
-Pass `getFilterChipLabel(key, value)` whenever the raw key or a stringified
-object isn't presentable (a localized field name, a formatted date range).
-Each chip's remove-control accessible label defaults to `"Remove <key>
-filter"` — override via `getRemoveFilterLabel(key)` to localize it. Its
-`resetFiltersLabel` is independent from `FilterSearchFilters`'s own prop of
-the same name — set both if you localize.
+there are no chips to show. By default, each field gets one chip. Labels
+use `"<key>: <value>"`, with arrays joined by `", "` and objects formatted
+as JSON.
+
+Pass `splitFilterKeys={['type']}` to show one chip per selected type. For
+`{ type: ['partner', 'folder'] }`, removing the Partner chip leaves
+`{ type: ['folder'] }`. Removing the last type drops the field key. Empty
+arrays in opted-in fields contribute no chips.
+
+`getFilterChipLabel(key, value)` receives the individual value for a split
+chip and the entire field value for a grouped chip. Localize the remove
+button with `getRemoveFilterValueLabel(key, value)` for split chips and
+`getRemoveFilterLabel(key)` for grouped chips. The row's
+`resetFiltersLabel` is independent from the popover's label.
 
 Filter fields are supplied as plain `children` inside `FilterSearchFilters`.
 Each field wires itself to the draft with the `useFilterSearchFilters()`
@@ -85,7 +91,7 @@ as above — an unset filter is the absence of a key, so it stays out of the
 applied set and out of the chip row rather than showing a `status: undefined`
 chip that can't be cleared.
 
-Group fields with a `Separator` as a layout convention if desired. Calling
+Group fields with layout elements as needed. Calling
 `useFilterSearchFilters()` outside a `<FilterSearchFilters>` popover throws.
 
 Need a filter popover **outside** a `FilterSearch` toolbar? See the
@@ -107,23 +113,24 @@ Need a filter popover **outside** a `FilterSearch` toolbar? See the
   <FilterSearchDemo />
 </DemoReact>
 
-A full toolbar — tenant switcher, search, filter popover, and applied-filter
-chips:
+The toolbar below enables per-value chips for the Type field. Try removing one
+type in the demo, then reopen the filter popover to see the remaining selection.
 
 ```tsx
-function DeviceFilterFields() {
+function ClientFilterFields() {
   return (
     <>
       <TypeField />
       <PricingModeField />
-      <Separator />
       <StatusField />
     </>
   );
 }
 
 function Toolbar() {
-  const [filters, setFilters] = useState<Record<string, unknown>>({});
+  const [filters, setFilters] = useState<Record<string, unknown>>({
+    type: ['Partner', 'Folder'],
+  });
 
   return (
     <div className="flex flex-col gap-3">
@@ -144,11 +151,12 @@ function Toolbar() {
           onValueChange={setFilters}
           label="Table filters"
         >
-          <DeviceFilterFields />
+          <ClientFilterFields />
         </FilterSearchFilters>
       </FilterSearch>
       <FilterSearchAppliedFilters
         filters={filters}
+        splitFilterKeys={['type']}
         onValueChange={setFilters}
       />
     </div>
