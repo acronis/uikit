@@ -768,6 +768,26 @@ describe('FilterSearchAppliedFilters', () => {
     ).toBeInTheDocument();
   });
 
+  it('uses the object string when toJSON returns undefined', () => {
+    const partner = {
+      toJSON: () => undefined,
+      toString: () => 'Partner',
+    };
+
+    render(
+      <FilterSearchAppliedFilters
+        filters={{ Type: [partner] }}
+        splitFilterKeys={['Type']}
+        onValueChange={() => {}}
+      />
+    );
+
+    expect(screen.getByText('Type: Partner')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Remove Type: Partner' })
+    ).toBeInTheDocument();
+  });
+
   it('falls back to a readable label when a split object cannot be serialized', () => {
     render(
       <FilterSearchAppliedFilters
