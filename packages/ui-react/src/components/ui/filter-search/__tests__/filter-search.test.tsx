@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover';
@@ -15,6 +15,12 @@ import {
   DateRangePicker,
   type DateRange,
 } from '../../date-range-picker/date-range-picker';
+import {
+  InputSelect,
+  InputSelectContent,
+  InputSelectItem,
+  InputSelectTrigger,
+} from '../../input-select';
 import { PortalContainerProvider } from '@/lib/portal-container';
 
 const positionerSpy = vi.spyOn(
@@ -272,19 +278,56 @@ describe('FilterSearchFilters', () => {
     expect(screen.getByTestId('draft-status')).toHaveTextContent('');
   });
 
-  it('disables Apply until the draft actually changes', async () => {
-    const user = userEvent.setup();
-    render(<FiltersHarness initial={{ status: 'active' }} />);
+  it.each([{}, { status: 'active' }])(
+    'applies %j without editing the draft',
+    async (initial) => {
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+      const onApply = vi.fn();
+      render(
+        <FiltersHarness
+          initial={initial}
+          onValueChange={onValueChange}
+          onApply={onApply}
+        />
+      );
 
-    await user.click(screen.getByRole('button', { name: 'Filters' }));
-    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+      const trigger = screen.getByRole('button', { name: 'Filters' });
+      await user.click(trigger);
+      const apply = screen.getByRole('button', { name: 'Apply' });
+      expect(apply).toBeEnabled();
+      await user.click(apply);
 
-    await user.click(screen.getByRole('button', { name: 'Set status' }));
-    expect(screen.getByRole('button', { name: 'Apply' })).toBeDisabled();
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(initial);
+      expect(onApply).toHaveBeenCalledExactlyOnceWith(initial);
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    }
+  );
 
-    await user.click(screen.getByRole('button', { name: 'Reset filters' }));
-    expect(screen.getByRole('button', { name: 'Apply' })).toBeEnabled();
-  });
+  it.each([false, true])(
+    'uses the kit shadow on a field dropdown (isPopoverStyled: %s)',
+    async (isPopoverStyled) => {
+      const user = userEvent.setup();
+      render(
+        <FilterSearchFilters value={{}} onValueChange={vi.fn()}>
+          <InputSelect items={{ active: 'Active' }}>
+            <InputSelectTrigger aria-label="Status">
+              Choose status
+            </InputSelectTrigger>
+            <InputSelectContent isPopoverStyled={isPopoverStyled}>
+              <InputSelectItem value="active">Active</InputSelectItem>
+            </InputSelectContent>
+          </InputSelect>
+        </FilterSearchFilters>
+      );
+
+      await user.click(screen.getByRole('button', { name: 'Filters' }));
+      await user.click(screen.getByRole('combobox', { name: 'Status' }));
+      expect(screen.getByRole('listbox')).toHaveClass(
+        'shadow-[var(--ui-shadow-md)]'
+      );
+    }
+  );
 
   it('overrides the footer action labels', async () => {
     const user = userEvent.setup();
@@ -474,7 +517,11 @@ describe('FilterSearchFilters nested popover (DateRangePicker field)', () => {
     // The outer popup stays mounted/visible once the inner one opens on top.
     expect(outerOpen()).toBe(true);
     expect(innerOpen()).toBe(true);
-    expect(screen.getAllByRole('grid')).toHaveLength(2);
+    const grids = screen.getAllByRole('grid');
+    expect(grids).toHaveLength(2);
+    expect(grids[0].closest('[data-slot="calendar-panel"]')).toHaveClass(
+      'shadow-[var(--ui-shadow-md)]'
+    );
   });
 
   it('paints the inner calendar on top of the outer popup (later in document order at equal z-index)', async () => {
@@ -525,15 +572,11 @@ describe('FilterSearchFilters nested popover (DateRangePicker field)', () => {
     render(<NestedPopoverHarness />);
     await openBothPopovers(user);
 
-    await user.click(screen.getAllByText('15')[0]);
-    // With the inner open, the enabled Apply is the calendar's (the outer's is
-    // disabled until its draft changes). Applying commits the range and closes
-    // only the inner popup; the outer Filters popup stays open.
-    const applyButtons = screen.getAllByRole('button', { name: 'Apply' });
-    const innerApply = applyButtons.find(
-      (button) => !button.hasAttribute('disabled')
-    );
-    await user.click(innerApply!);
+    const calendar = screen
+      .getAllByRole('grid')[0]
+      .closest<HTMLElement>('[role="dialog"]')!;
+    await user.click(within(calendar).getAllByText('15')[0]);
+    await user.click(within(calendar).getByRole('button', { name: 'Apply' }));
 
     expect(innerOpen()).toBe(false);
     expect(outerOpen()).toBe(true);

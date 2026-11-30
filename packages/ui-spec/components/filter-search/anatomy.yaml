@@ -79,16 +79,16 @@ parts:
       internally (`max-h-80 overflow-y-auto`) once they exceed the popover's
       max height. Each field reads/writes the draft via the
       `useFilterSearchFilters` context hook. Fields may be grouped with a
-      `Separator` as a layout convention (not a prop).
+      `Separator` as a layout convention (not a prop). InputSelect option lists
+      and DateRangePicker calendars use the standard kit shadow when open.
     element: div
     optional: true
   - id: filters-footer
     description: >-
       Divided footer with three buttons — "Reset filters" (ghost, left,
       disabled when the draft is empty, clears the draft to empty), "Cancel"
-      (secondary, reverts the draft and closes), and "Apply" (primary,
-      disabled until the draft differs from the applied filters, commits the
-      draft).
+      (secondary, reverts the draft and closes), and "Apply" (primary, enabled
+      whenever the popover is open, commits the current draft and closes).
     element: div
     optional: true
   - id: applied-filters

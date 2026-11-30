@@ -29,7 +29,8 @@ contract:
       required: true
       description: >-
         `FilterSearchFilters` only. Called with the committed filters when
-        Apply is pressed. `FilterSearchAppliedFilters` also has an
+        Apply is pressed, including when the draft is empty or unchanged.
+        `FilterSearchAppliedFilters` also has an
         `onValueChange` — called with the remaining filters when a chip is
         removed or "Reset filters" clears all.
     - name: onApply
@@ -37,7 +38,7 @@ contract:
       required: false
       default: undefined
       description: >-
-        `FilterSearchFilters` only. Called with the newly applied filters
+        `FilterSearchFilters` only. Called with the committed filters
         when Apply is pressed (fires alongside `onValueChange`).
         Synchronous — no loading/applying state in v1.
     - name: label

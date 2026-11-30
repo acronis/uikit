@@ -342,7 +342,8 @@ close never happens, so focus shouldn't move.
 
 `isPopoverStyled` renders the dropdown with `Popover`'s chrome instead of the
 default dropdown chrome: the `--ui-popover-container-*` fill / border / radius,
-no drop shadow, and a fade-zoom-slide animation on open and close. Everything
+and a fade-zoom-slide animation on open and close. It uses the standard kit
+shadow inside `FilterSearchFilters` and is shadowless on its own. Everything
 inside the popup (search, sections, items, status rows, the anchor-width sizing)
 is unchanged. Use it when the dropdown reads as a floating menu opened from a
 page control rather than as a form field's option list, so it matches the

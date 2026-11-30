@@ -9,6 +9,7 @@ import {
   MagnifierIcon,
 } from '@acronis-platform/icons-react/stroke-mono';
 
+import { FieldPopupShadowContext } from '@/lib/field-popup-shadow';
 import { cn } from '@/lib/utils';
 import {
   usePortalContainer,
@@ -229,8 +230,9 @@ const InputSelectContent = React.forwardRef<
     portalContainer?: SelectPrimitive.Portal.Props['container'];
     /**
      * Render the dropdown chrome like `PopoverContent` (`--ui-popover-container-*`
-     * tokens, no shadow, fade/zoom/slide enter-exit animation) instead of the
-     * default `--ui-input-select-dropdown-container-*` tokens + static `shadow-md`.
+     * tokens and fade/zoom/slide enter-exit animation) instead of the default
+     * `--ui-input-select-dropdown-container-*` tokens and `shadow-md`. A field
+     * inside `FilterSearchFilters` uses the kit shadow in either style.
      * See `components/ui/popover/popover.tsx`.
      */
     isPopoverStyled?: boolean;
@@ -255,6 +257,7 @@ const InputSelectContent = React.forwardRef<
     const ctxContainer = usePortalContainer();
     const resolvedContainer = portalContainer ?? ctxContainer;
     const positionMethod = usePortalContainerPositionMethod(resolvedContainer);
+    const fieldShadow = React.useContext(FieldPopupShadowContext);
 
     return (
     <SelectPrimitive.Portal container={resolvedContainer}>
@@ -284,7 +287,8 @@ const InputSelectContent = React.forwardRef<
                   'duration-200 data-[open]:animate-in data-[closed]:animate-out data-[open]:fade-in-0 data-[closed]:fade-out-0 data-[open]:zoom-in-95 data-[closed]:zoom-out-95',
                   'data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2',
                 ]
-              : 'rounded-[var(--ui-input-select-dropdown-container-border-radius)] border border-[var(--ui-input-select-dropdown-container-border-color)] bg-[var(--ui-input-select-dropdown-container-color)] shadow-md',
+              : 'rounded-[var(--ui-input-select-dropdown-container-border-radius)] border border-[var(--ui-input-select-dropdown-container-border-color)] bg-[var(--ui-input-select-dropdown-container-color)]',
+            fieldShadow ?? (!isPopoverStyled && 'shadow-md'),
             className
           )}
           {...props}

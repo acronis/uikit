@@ -21,9 +21,8 @@ schematic: |
   |  footer (only when variant="multiple" | "range")                    |
   |                                        [ Cancel ]  [ Apply ]        |
   +=====================================================================+
-     root          -> --ui-calendar-container-* (border, radius, surface) + a
-                      fixed Tailwind shadow (shadow-md, not a token — no
-                      --ui-calendar-container-shadow-* exists)
+     root          -> --ui-calendar-container-* (border, radius, surface) and
+                      shadow-md (the kit's --ui-shadow-md in FilterSearchFilters)
      month-caption -> --ui-calendar-header-* (gap, padding, bottom divider)
      day-grid      -> --ui-calendar-body-* (padding, inline-end divider)
      day           -> --ui-calendar-item-* box + --ui-calendar-value-* type/color

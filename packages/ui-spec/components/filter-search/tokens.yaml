@@ -9,7 +9,8 @@ component: FilterSearch
 # directly here are the
 # button-secondary *-active tokens that highlight the filters-trigger while
 # its popover is open, plus the shared border token on the popover footer
-# divider (via the bridged `border-border` name).
+# divider (via the bridged `border-border` name) and the elevation of nested
+# field popups.
 source: '@acronis-platform/tokens-pd'
 
 tokens:
@@ -25,3 +26,6 @@ tokens:
   - name: --ui-border-on-surface-border
     affects: filters-footer
     description: Divider line above the filter popover footer (bridged `border-border`).
+  - name: --ui-shadow-md
+    affects: filters-fields
+    description: Elevation on a filter field's options list or date-range calendar.

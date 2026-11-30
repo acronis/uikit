@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { BuildingIcon } from '@acronis-platform/icons-react/stroke-mono';
 import {
+  DateRangePicker,
+  type DateRange,
   FilterSearch,
   FilterSearchAppliedFilters,
   FilterSearchFilters,
@@ -106,6 +108,20 @@ function TypeField() {
   );
 }
 
+function PeriodField() {
+  const { filters, setFilter } = useFilterSearchFilters();
+  return (
+    <DateRangePicker
+      label="Period"
+      placeholder="Select a date range"
+      value={(filters.period as DateRange | undefined) ?? {}}
+      onValueChange={(range) =>
+        setFilter('period', range.from ? range : undefined)
+      }
+    />
+  );
+}
+
 function ClientFilterFields() {
   return (
     <>
@@ -116,6 +132,7 @@ function ClientFilterFields() {
         items={PRICING_ITEMS}
       />
       <SelectField filterKey="status" label="Status" items={STATUS_ITEMS} />
+      <PeriodField />
     </>
   );
 }
@@ -133,6 +150,10 @@ const FILTER_OPTIONS: Record<string, Record<string, string>> = {
 };
 
 function formatFilterLabel(key: string, value: unknown): string {
+  if (key === 'period') {
+    const { from, to } = value as DateRange;
+    return `Period: ${from?.toLocaleDateString() ?? '…'} – ${to?.toLocaleDateString() ?? '…'}`;
+  }
   const option = String(value);
   return `${FILTER_LABEL_BY_KEY[key] ?? key}: ${FILTER_OPTIONS[key]?.[option] ?? option}`;
 }

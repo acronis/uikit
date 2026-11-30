@@ -116,7 +116,8 @@ contract:
       default: false
       description: >-
         On the content — render the dropdown chrome like `PopoverContent`
-        (fade/zoom/slide animation, no shadow) instead of the default
+        (fade/zoom/slide animation, shadowless outside `FilterSearchFilters`)
+        instead of the default
         static-shadow dropdown chrome.
 
   events:

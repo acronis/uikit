@@ -10,6 +10,7 @@ import {
   type MonthCaptionProps,
 } from 'react-day-picker';
 
+import { FieldPopupShadowContext } from '@/lib/field-popup-shadow';
 import { cn } from '@/lib/utils';
 import { Button } from '../button';
 import { DialogFooterDefault } from '../dialog-footer-default';
@@ -345,6 +346,7 @@ const CalendarPanel = React.forwardRef<HTMLDivElement, CalendarPanelProps>(
     },
     ref
   ) => {
+    const fieldShadow = React.useContext(FieldPopupShadowContext);
     const currentYear = new Date().getFullYear();
     const { fromYear: resolvedFromYear, toYear: resolvedToYear } = resolveYearRange(
       fromYear,
@@ -414,7 +416,8 @@ const CalendarPanel = React.forwardRef<HTMLDivElement, CalendarPanelProps>(
         data-slot="calendar-panel"
         data-variant={variant}
         className={cn(
-          'inline-flex w-fit flex-col overflow-hidden rounded-[var(--ui-calendar-container-border-radius)] border-[length:var(--ui-calendar-container-border-width)] border-[color:var(--ui-calendar-container-border-color)] bg-[var(--ui-calendar-container-color)] shadow-md [border-style:var(--ui-calendar-container-border-style)]',
+          'inline-flex w-fit flex-col overflow-hidden rounded-[var(--ui-calendar-container-border-radius)] border-[length:var(--ui-calendar-container-border-width)] border-[color:var(--ui-calendar-container-border-color)] bg-[var(--ui-calendar-container-color)] [border-style:var(--ui-calendar-container-border-style)]',
+          fieldShadow ?? 'shadow-md',
           className
         )}
         {...props}

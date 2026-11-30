@@ -167,13 +167,17 @@ button-driven close cannot carry a stale query into the next open.
 **When** the popup opens
 **Then** its container chrome is drawn from the **popover** tokens rather than the
 dropdown ones (fill / border / corner radius), the dropdown's static shadow is
-dropped, and open/close is animated (fade + zoom, sliding in from the resolved
-`side`) instead of appearing instantly. Reach for it when the dropdown is acting
+dropped outside `FilterSearchFilters`, and open/close is animated (fade + zoom,
+sliding in from the resolved `side`). Reach for it when the dropdown is acting
 as a floating menu that should read in the same visual language as `Popover` —
 a tenant/entity picker opened from a page control, not a plain form field's
 option list. It changes only the container chrome and the enter/exit transition:
 the popup still sizes to the anchor width, keeps the dropdown's vertical padding,
 and every row inside (search, sections, items, status) is unchanged.
+
+**Given** an InputSelect field inside `FilterSearchFilters`
+**When** its dropdown opens
+**Then** the dropdown uses the standard kit shadow (`--ui-shadow-md`) in either style.
 
 ## Interaction
 
