@@ -5,9 +5,14 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      '@': resolve(import.meta.dirname, './src'),
-    },
+    alias: [
+      { find: '@', replacement: resolve(import.meta.dirname, './src') },
+      // Consumer tests import the public entry point without requiring a build.
+      {
+        find: /^@acronis-platform\/ui-react$/,
+        replacement: resolve(import.meta.dirname, './src/index.ts'),
+      },
+    ],
   },
   test: {
     globals: true,
