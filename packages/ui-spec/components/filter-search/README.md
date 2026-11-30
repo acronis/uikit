@@ -76,10 +76,13 @@ Group fields with a `Separator` between them as a layout convention.
 ## Behavior at a glance
 
 - Opening `FilterSearchFilters`'s popover snapshots `value` into an editable draft.
-- **Apply** commits the draft → `onValueChange` (+ `onApply`) and closes.
-  Disabled until the draft differs from the last-applied `value`.
+- **Apply** is enabled whenever the popover is open. It commits the current
+  draft through `onValueChange` and optional `onApply`, then closes. The draft
+  may be empty or unchanged.
 - **Cancel**, outside-press, and **Escape** revert the draft and close.
 - The footer's **Reset filters** clears the draft to empty (disabled when already empty).
+- Select option lists and date-range calendars opened from filter fields use
+  the standard kit shadow (`--ui-shadow-md`).
 - `FilterSearchAppliedFilters` renders one chip per field by default. Set
   `splitFilterKeys` for multi-select fields whose values should appear and
   be removed individually. The row hides when there are no chips, and its

@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { ChevronDownIcon } from '@acronis-platform/icons-react/stroke-mono';
 
+import { FieldPopupShadowContext } from '@/lib/field-popup-shadow';
 import { cn } from '@/lib/utils';
-import { deepEqual } from '@/lib/deep-equal';
 import { Button } from '../button';
 import { Chip } from '../chip';
 import {
@@ -99,9 +99,9 @@ export interface FilterSearchFiltersProps extends Omit<
 > {
   /** The applied filter values, keyed by an arbitrary consumer-chosen id. */
   value: Record<string, unknown>;
-  /** Called with the committed filters when Apply is pressed. */
+  /** Called when Apply is pressed, including when the draft is unchanged. */
   onValueChange: (next: Record<string, unknown>) => void;
-  /** Called with the newly applied filters when Apply is pressed (fires alongside `onValueChange`). */
+  /** Called with the committed filters when Apply is pressed (fires alongside `onValueChange`). */
   onApply?: (filters: Record<string, unknown>) => void;
   /** Label for the filter trigger button. */
   label?: React.ReactNode;
@@ -220,7 +220,6 @@ const FilterSearchFilters = React.forwardRef<
     };
 
     const resetDisabled = Object.keys(draft).length === 0;
-    const applyDisabled = deepEqual(draft, value);
 
     return (
       <Popover open={open} onOpenChange={handleOpenChange}>
@@ -260,7 +259,9 @@ const FilterSearchFilters = React.forwardRef<
           >
             <div className="flex max-h-80 flex-col gap-4 overflow-y-auto p-4">
               <FilterSearchFiltersContext.Provider value={filterContext}>
-                {children}
+                <FieldPopupShadowContext.Provider value="shadow-[var(--ui-shadow-md)]">
+                  {children}
+                </FieldPopupShadowContext.Provider>
               </FilterSearchFiltersContext.Provider>
             </div>
             <div className="flex items-center gap-2 border-t border-border p-4">
@@ -280,11 +281,7 @@ const FilterSearchFilters = React.forwardRef<
                 >
                   {cancelLabel}
                 </Button>
-                <Button
-                  type="submit"
-                  variant="default"
-                  disabled={applyDisabled}
-                >
+                <Button type="submit" variant="default">
                   {applyLabel}
                 </Button>
               </div>

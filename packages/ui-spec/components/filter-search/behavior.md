@@ -94,15 +94,21 @@
 **When** it renders
 **Then** the footer's "Reset filters" is disabled
 
-### Apply is disabled until the draft actually changes
+### Apply confirms the current filters without requiring edits
 
-**Given** the popover is opened fresh (no edits made)
-**When** it renders
-**Then** "Apply" is disabled, since the draft equals the last-applied `value`
+**Given** the popover has just opened with empty or previously applied filters
+**When** the footer renders
+**Then** Apply is enabled
+**When** Apply is pressed without editing the draft
+**Then** `onValueChange` and the optional `onApply` each fire once with the current filters
+**And** the popover closes
 
-**Given** a field child changes the draft to a value different from `value`
-**When** it renders
-**Then** "Apply" becomes enabled
+### Field popups use the kit shadow
+
+**Given** an `InputSelect` or `DateRangePicker` rendered as a filter field
+**When** its options list or calendar opens above the filter panel
+**Then** the visible popup surface uses `--ui-shadow-md`, including when
+`InputSelect` uses the popover style or the popup is portaled to an isolated mount
 
 ### Fields scroll once they exceed the popover's max height
 

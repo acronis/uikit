@@ -27,12 +27,12 @@ children.
 `FilterSearchFilters` is the real filter popover: a trigger button that opens
 a form (Reset filters / Cancel / Apply) over a **draft** copy of the applied
 filters. It snapshots `value` on open, lets field children mutate the draft,
-and only commits it back through `onValueChange` (plus the optional
-`onApply`) when **Apply** is pressed — disabled until the draft actually
-differs from the applied value. That comparison is **structural** (a deep
-compare, not reference identity), so re-picking the same array or object value
-leaves Apply disabled. **Cancel**, Escape, and outside-press revert the draft.
-Fields that don't fit the popover's height scroll internally.
+and commits the current draft through `onValueChange` and optional `onApply`
+when **Apply** is pressed. **Apply** is enabled as soon as the panel opens,
+including when the draft is empty or unchanged. **Cancel**, Escape, and
+outside-press revert the draft. Fields that don't fit the popover's height
+scroll internally. Select dropdowns and date-range calendars opened from
+filter fields use the kit's standard popup shadow (`--ui-shadow-md`).
 
 Any prop it doesn't consume itself is forwarded to the trigger button, so
 `data-testid`, `id`, `disabled`, and `aria-*` land on the real `<button>`
@@ -125,6 +125,7 @@ function ClientFilterFields() {
       <TypeField />
       <PricingModeField />
       <StatusField />
+      <PeriodField />
     </>
   );
 }

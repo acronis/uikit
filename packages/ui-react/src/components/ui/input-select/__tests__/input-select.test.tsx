@@ -257,9 +257,10 @@ describe('InputSelect', () => {
     const popup = screen.getByRole('listbox');
     expect(popup).toHaveClass('bg-[var(--ui-popover-container-color)]');
     expect(popup).not.toHaveClass(
-      'bg-[var(--ui-input-select-dropdown-container-color)]',
-      'shadow-md'
+      'bg-[var(--ui-input-select-dropdown-container-color)]'
     );
+    expect(popup).not.toHaveClass('shadow-md');
+    expect(popup).not.toHaveClass('shadow-[var(--ui-shadow-md)]');
   });
 
   it('forwards className to the field wrapper', () => {

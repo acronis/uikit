@@ -1,6 +1,6 @@
 import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { userEvent, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { format, parseISO } from 'date-fns';
 import { BuildingIcon } from '@acronis-platform/icons-react/stroke-mono';
 
@@ -130,10 +130,12 @@ function SelectField({
   filterKey,
   label,
   items,
+  isPopoverStyled,
 }: {
   filterKey: string;
   label: string;
   items: Record<string, string>;
+  isPopoverStyled?: boolean;
 }) {
   const { filters, setFilter } = useFilterSearchFilters();
   const value = (filters[filterKey] as string) ?? 'all';
@@ -149,7 +151,7 @@ function SelectField({
           <InputSelectValue />
         </InputSelectTrigger>
       </InputSelectField>
-      <InputSelectContent>
+      <InputSelectContent isPopoverStyled={isPopoverStyled}>
         {Object.entries(items).map(([key, itemLabel]) => (
           <InputSelectItem key={key} value={key}>
             {itemLabel}
@@ -181,7 +183,12 @@ function DeviceFilterFields() {
         label="Pricing mode"
         items={PRICING_ITEMS}
       />
-      <SelectField filterKey="status" label="Status" items={STATUS_ITEMS} />
+      <SelectField
+        filterKey="status"
+        label="Status"
+        items={STATUS_ITEMS}
+        isPopoverStyled
+      />
       <SelectField
         filterKey="management"
         label="Management"
@@ -546,6 +553,22 @@ export const WithDateRangeFilter: Story = {
   render: () => <FilterSearchWithDateRangeExample />,
 };
 
+export const WithStatusFilterOpen: Story = {
+  name: 'With status filter field (open)',
+  parameters: { snapshot: { fullPage: true, animationDelay: 400 } },
+  render: () => <FilterSearchWithFiltersExample initialFilters={{}} />,
+  play: async () => {
+    const body = within(document.body);
+    await userEvent.click(
+      await body.findByRole('button', { name: 'Table filters' })
+    );
+    await expect(body.getByRole('button', { name: 'Apply' })).toBeEnabled();
+    await userEvent.click(body.getByRole('combobox', { name: 'Status' }));
+    const listbox = await body.findByRole('listbox');
+    await expect(getComputedStyle(listbox).boxShadow).not.toBe('none');
+  },
+};
+
 // Same composition as above, but the `play` opens the Filters popover AND the
 // Period field's calendar so the popover-over-popover state is captured for VR —
 // the initial (closed) render above never exercises the nested overlay. `fullPage`
@@ -564,7 +587,9 @@ export const WithDateRangeFilterOpen: Story = {
     );
     await userEvent.click(await body.findByRole('button', { name: 'Period' }));
     // Wait for the dual-month calendar (two grids) to paint inside the nested popover.
-    await body.findAllByRole('grid');
+    const [grid] = await body.findAllByRole('grid');
+    const calendar = grid.closest('[data-slot="calendar-panel"]')!;
+    await expect(getComputedStyle(calendar).boxShadow).not.toBe('none');
   },
 };
 
