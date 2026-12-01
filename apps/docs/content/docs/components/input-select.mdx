@@ -350,7 +350,11 @@ page control rather than as a form field's option list, so it matches the
 surrounding [Popover](/components/popover) surfaces.
 
 `InputSelectItem` extends the Base UI `Select.Item` props and adds `icon`,
-`indent`, and `textValue`. `InputSelectExpander` is a plain button (not a
-`Select.Item`) with `expanded`, `onToggle`, `icon`, and `indent`.
+`indent`, and `textValue`. In single-select mode, the selected option shows a
+trailing 16 × 16 px `Check` glyph. In `multiple` mode, each option shows a
+leading checkbox.
+
+`InputSelectExpander` is a plain button with `expanded`, `onToggle`, `icon`, and
+`indent`.
 `useInputSelectFilter()` returns the live `{ query, setQuery }` and must be
 called inside an `InputSelect`.

@@ -194,6 +194,45 @@ export const Open: Story = {
   ),
 };
 
+export const RolePicker: Story = {
+  args: { defaultOpen: true, defaultValue: 'read-only' },
+  render: (args) => (
+    <InputSelect
+      {...args}
+      items={{ 'read-only': 'Read-only administrator', admin: 'Administrator' }}
+    >
+      <InputSelectField className="w-[232px]">
+        <InputSelectLabel>Role</InputSelectLabel>
+        <InputSelectTrigger>
+          <InputSelectValue placeholder="Select a role" />
+        </InputSelectTrigger>
+      </InputSelectField>
+      <InputSelectContent className="w-[var(--anchor-width)]">
+        <InputSelectItem
+          value="read-only"
+          textValue="Read-only administrator"
+          className="items-start [&>span[aria-hidden]:last-child]:h-6"
+        >
+          <span className="block">Read-only administrator</span>
+          <span className="block text-sm leading-6 whitespace-normal text-muted-foreground">
+            View details about the partner and its customers.
+          </span>
+        </InputSelectItem>
+        <InputSelectItem
+          value="admin"
+          textValue="Administrator"
+          className="items-start [&>span[aria-hidden]:last-child]:h-6"
+        >
+          <span className="block">Administrator</span>
+          <span className="block text-sm leading-6 whitespace-normal text-muted-foreground">
+            Manage the partner, its customers, and their users.
+          </span>
+        </InputSelectItem>
+      </InputSelectContent>
+    </InputSelect>
+  ),
+};
+
 export const Multiple: Story = {
   args: { multiple: true, defaultValue: ['apple', 'banana'], defaultOpen: true },
   render: (args) => (

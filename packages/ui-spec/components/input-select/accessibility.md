@@ -80,9 +80,9 @@
   button → `eventDetails.cancel()`), otherwise the popup cannot be dismissed
   from the button at all — a keyboard/AT user who activates the button a second
   time gets a popup that reopens instead of closing. Escape still closes it.
-- **Selection indicator:** single-select shows a trailing check on the selected item;
-  multiple-select shows a leading checkbox per item (not focusable — the row is the
-  control).
+- **Selection indicator:** the option exposes `aria-selected`. The trailing single-select
+  check and the leading multi-select checkbox are decorative. The option itself is
+  the focusable control.
 - **Focus visible:** keyboard focus paints a 3px ring flush to the trigger —
   `--ui-focus-primary` normally, `--ui-focus-error` while `aria-invalid`.
 - **Disabled:** native `disabled` removes the trigger from the tab order and blocks

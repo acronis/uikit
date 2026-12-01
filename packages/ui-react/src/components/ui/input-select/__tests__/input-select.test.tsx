@@ -80,6 +80,26 @@ describe('InputSelect', () => {
     );
   });
 
+  it('shows the full 16px check on the selected single-select option only', async () => {
+    render(<Field defaultValue="apple" />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Fruit' }));
+
+    const selected = screen.getByRole('option', {
+      name: 'Apple',
+      selected: true,
+    });
+    const check = selected.querySelector('svg');
+    expect(check).toHaveAttribute('data-icon', 'check');
+    expect(check).toHaveAttribute('width', '16');
+    expect(check).toHaveAttribute('height', '16');
+    expect(check).toHaveAttribute('aria-hidden', 'true');
+    expect(
+      screen
+        .getByRole('option', { name: 'Banana', selected: false })
+        .querySelector('svg')
+    ).toBeNull();
+  });
+
   it('applies the idle input-select token classes to the trigger', () => {
     render(<Field />);
     expect(screen.getByRole('combobox', { name: 'Fruit' })).toHaveClass(
@@ -130,9 +150,9 @@ describe('InputSelect', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Apple' }));
     await userEvent.click(screen.getByRole('option', { name: 'Banana' }));
     // Both options stay reachable — the popup did not close after the first pick.
-    expect(screen.getByRole('option', { name: 'Apple' })).toHaveAttribute(
-      'data-selected'
-    );
+    const apple = screen.getByRole('option', { name: 'Apple' });
+    expect(apple).toHaveAttribute('data-selected');
+    expect(apple.querySelector('svg')).toHaveAttribute('data-icon', 'check-small');
     expect(screen.getByRole('option', { name: 'Banana' })).toHaveAttribute(
       'data-selected'
     );

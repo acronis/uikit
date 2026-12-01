@@ -1,6 +1,7 @@
 import * as React from 'react';
 import { Select as SelectPrimitive } from '@base-ui/react/select';
 import {
+  CheckIcon,
   CheckSmallIcon,
   ChevronDownIcon,
   ChevronRightIcon,
@@ -483,7 +484,7 @@ const InputSelectItem = React.forwardRef<
       </SelectPrimitive.ItemText>
       {!multiple && (
         <SelectPrimitive.ItemIndicator className="flex shrink-0 items-center text-[var(--ui-input-select-dropdown-item-global-icon-checked)]">
-          <CheckSmallIcon size={16} />
+          <CheckIcon size={16} />
         </SelectPrimitive.ItemIndicator>
       )}
     </SelectPrimitive.Item>
