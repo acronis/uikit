@@ -12,7 +12,7 @@ description: >-
   `--ui-input-select-*` token tier.
 since: 0.29.0
 dependencies:
-  components: [Checkbox]
+  components: [Checkbox, Tooltip]
 figma:
   node: '2639-293'
   codeConnect: packages/ui-react/src/components/ui/input-select/input-select.figma.tsx

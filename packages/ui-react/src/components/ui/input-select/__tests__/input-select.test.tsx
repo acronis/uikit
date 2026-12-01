@@ -202,6 +202,66 @@ describe('InputSelect', () => {
     }
   );
 
+  it('keeps the full option name available and selects it with a custom popup width', async () => {
+    const longLabel =
+      'An extended option label that will be truncated in a narrow dropdown';
+    const onValueChange = vi.fn();
+    render(
+      <InputSelect items={{ managed: longLabel }} onValueChange={onValueChange}>
+        <InputSelectTrigger aria-label="Management mode">
+          <InputSelectValue placeholder="Select a mode" />
+        </InputSelectTrigger>
+        <InputSelectContent className="w-80">
+          <InputSelectItem value="managed">{longLabel}</InputSelectItem>
+        </InputSelectContent>
+      </InputSelect>
+    );
+
+    const trigger = screen.getByRole('combobox', { name: 'Management mode' });
+    await userEvent.click(trigger);
+    const popup = screen.getByRole('listbox');
+    expect(popup).toHaveClass('w-80', 'max-w-[var(--available-width)]');
+    expect(popup).not.toHaveClass('w-[var(--anchor-width)]');
+
+    await userEvent.click(screen.getByRole('option', { name: longLabel }));
+    expect(onValueChange).toHaveBeenCalledWith('managed', expect.anything());
+    expect(trigger).toHaveTextContent(longLabel);
+  });
+
+  it('displays the mapped label after selecting an option with a custom description', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <InputSelect
+        multiple
+        items={{ essential: 'Essential controls' }}
+        onValueChange={onValueChange}
+      >
+        <InputSelectTrigger aria-label="Compliance standards">
+          <InputSelectValue placeholder="Select standards" />
+        </InputSelectTrigger>
+        <InputSelectContent>
+          <InputSelectItem
+            value="essential"
+            description="Covers baseline compliance requirements"
+          >
+            Essential controls
+          </InputSelectItem>
+        </InputSelectContent>
+      </InputSelect>
+    );
+
+    const trigger = screen.getByRole('combobox', { name: 'Compliance standards' });
+    await userEvent.click(trigger);
+    const option = screen.getByRole('option', { name: 'Essential controls' });
+    expect(option).toHaveAccessibleDescription(
+      'Covers baseline compliance requirements'
+    );
+    await userEvent.click(option);
+
+    expect(onValueChange).toHaveBeenCalledWith(['essential'], expect.anything());
+    expect(trigger).toHaveTextContent(/^Essential controls$/);
+  });
+
   it('applies the idle input-select token classes to the trigger', () => {
     render(<Field />);
     expect(screen.getByRole('combobox', { name: 'Fruit' })).toHaveClass(
@@ -360,7 +420,9 @@ describe('InputSelect', () => {
     const popup = screen.getByRole('listbox');
     expect(popup).toHaveClass(
       'bg-[var(--ui-input-select-dropdown-container-color)]',
-      'shadow-md'
+      'shadow-md',
+      'w-[var(--anchor-width)]',
+      'max-w-[var(--available-width)]'
     );
   });
 
@@ -377,7 +439,11 @@ describe('InputSelect', () => {
     );
     await userEvent.click(screen.getByRole('combobox', { name: 'Fruit' }));
     const popup = screen.getByRole('listbox');
-    expect(popup).toHaveClass('bg-[var(--ui-popover-container-color)]');
+    expect(popup).toHaveClass(
+      'bg-[var(--ui-popover-container-color)]',
+      'w-[var(--anchor-width)]',
+      'max-w-[var(--available-width)]'
+    );
     expect(popup).not.toHaveClass(
       'bg-[var(--ui-input-select-dropdown-container-color)]'
     );

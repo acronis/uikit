@@ -105,7 +105,7 @@ contract:
         against, overriding the default of anchoring to the trigger. Use when
         the visible trigger isn't the element tracked internally — e.g. an
         external button drives a hidden trigger, and the popup should align
-        with the button instead.
+        with the button instead. The popup uses that element's width by default.
     - name: portal-container
       type: Element | ShadowRoot | null | RefObject<Element | ShadowRoot | null>
       required: false

@@ -88,6 +88,28 @@ each override one part of that; passing `collision-avoidance` with no fallbacks
 alongside an explicit `side` pins the popup to that placement even when it
 overflows.
 
+**Given** a popup with no explicit width
+**When** it opens
+**Then** its width matches the anchor (the trigger by default), capped to the
+available horizontal space. A consumer can set an explicit width for a wider
+picker, and the same cap applies. The popup scrolls vertically when its content
+exceeds the available height.
+
+**Given** an option label that is wider than its row
+**Then** the label stays on one line and displays an ellipsis. Assistive
+technology still has access to the full option name, and the option remains
+selectable. Hovering the truncated label reveals its full text in a tooltip.
+Labels that fit have no tooltip.
+
+**Given** an option with a long `description`
+**Then** its description wraps within the option row, including long unbroken
+strings. In a multiple select, the leading checkbox remains visible.
+
+**Given** an option with an identifier and a display label in the root's
+`items` map
+**When** the user selects it
+**Then** the trigger displays the label and the selection stores the identifier.
+
 **Given** an `anchor` on the content
 **When** the popup opens
 **Then** it positions itself against **that** element instead of the trigger,
@@ -180,8 +202,8 @@ sliding in from the resolved `side`). Reach for it when the dropdown is acting
 as a floating menu that should read in the same visual language as `Popover` —
 a tenant/entity picker opened from a page control, not a plain form field's
 option list. It changes only the container chrome and the enter/exit transition:
-the popup still sizes to the anchor width, keeps the dropdown's vertical padding,
-and every row inside (search, sections, items, status) is unchanged.
+the same sizing rules and vertical padding apply, and every row inside (search,
+sections, items, status) is unchanged.
 
 **Given** an InputSelect field inside `FilterSearchFilters`
 **When** its dropdown opens
