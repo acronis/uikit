@@ -8,11 +8,9 @@ description: >-
   optional checkbox, an optional leading icon, the row title, and an optional
   trailing extras slot. It is a single row and nothing more: it renders no nested
   list and implements no expand/collapse, so `isExpandable` and `expanded` are
-  purely visual affordances and `selected` is a prop the consumer drives. The
-  tree itself — its
-  ARIA roles, indentation, expand state, selection, and keyboard roving — belongs
-  to the composition, the same way `Breadcrumb` ships the trail's primitives
-  without owning the trail.
+  purely visual affordances and `selected` controls the fill. The Tree
+  container uses these rows and supplies the hierarchy, expansion, selection,
+  and keyboard navigation.
 since: 5.1.0
 dependencies:
   components:

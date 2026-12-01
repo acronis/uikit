@@ -1,4 +1,3 @@
-import * as React from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import {
   FolderIcon,
@@ -8,12 +7,16 @@ import {
 
 import { ButtonIcon } from '../../button-icon';
 import { Tag } from '../../tag';
+import { Tree, type TreeNode } from '../../tree';
 import { TreeItem } from '../tree-item';
 
 const meta = {
   title: 'UI/TreeItem',
   component: TreeItem,
   tags: ['autodocs'],
+  parameters: {
+    docs: { source: { type: 'dynamic', excludeDecorators: true } },
+  },
   argTypes: {
     title: {
       control: 'text',
@@ -153,6 +156,7 @@ export const WithCheckbox: Story = {
 
 export const Selected: Story = {
   args: { selected: true, hasIcon: true, title: 'Workloads' },
+  parameters: { snapshot: { hoverSelector: '[data-slot="tree-item"]' } },
 };
 
 /** The trailing slot takes whatever the row needs — a count, an action. */
@@ -213,71 +217,65 @@ export const TruncatedTitle: Story = {
   ),
 };
 
-/**
- * A real tree is composed by the consumer: several rows, indentation, and the
- * expand state all live outside this component. `expanded` tracks
- * `aria-expanded` on the open row so the chevron never contradicts what the row
- * announces. The collapsed row still spells out `aria-expanded="false"` — ARIA
- * requires the attribute be explicit, not merely absent, on a treeitem that
- * owns a group — but omits `expanded`, which already defaults to false.
- *
- * The `<li role="treeitem">` is authored by hand rather than composed through
- * `render`, because a branch row's nested `<ul role="group">` has to be a DOM
- * *child* of that `<li>` — both HTML's content model (a `<ul>` may only
- * contain `<li>`s) and ARIA ownership (a treeitem's group must be reachable
- * from it) require that. `TreeItem` renders as its default `<div>` inside the
- * `<li>`, alongside the group.
- */
+/** Tree supplies the structure and interaction for these visual rows. */
 export const ComposedTree: Story = {
+  parameters: {
+    docs: {
+      source: {
+        code: `import { FolderIcon } from '@acronis-platform/icons-react/stroke-mono';
+import { Tag, Tree } from '@acronis-platform/ui-react';
+
+<Tree
+  aria-label="Workloads"
+  defaultExpandedIds={['all']}
+  defaultActiveId="cloud"
+  nodes={[
+    {
+      id: 'all',
+      label: 'All workloads',
+      icon: <FolderIcon size={16} />,
+      extras: <Tag variant="info">24</Tag>,
+      children: [
+        { id: 'agents', label: 'Machines with agents', hasChildren: true },
+        { id: 'cloud', label: 'Cloud applications' },
+        { id: 'unmanaged', label: 'Unmanaged workloads' },
+      ],
+    },
+  ]}
+/>`,
+      },
+    },
+  },
   render: () => (
-    <ul role="tree" aria-label="Workloads" className="w-72">
-      <li role="treeitem" aria-expanded="true">
-        <TreeItem
-          expanded
-          hasIcon
-          icon={<FolderIcon size={16} />}
-          title="All workloads"
-        >
-          <Tag variant="info">24</Tag>
-        </TreeItem>
-        <ul role="group" className="ps-4">
-          <li role="treeitem" aria-expanded="false">
-            <TreeItem
-              hasIcon
-              icon={<FolderIcon size={16} />}
-              title="Machines with agents"
-            />
-          </li>
-          <li role="treeitem" aria-selected="true">
-            <TreeItem
-              isExpandable={false}
-              hasIcon
-              selected
-              title="Cloud applications"
-            />
-          </li>
-          <li role="treeitem">
-            <TreeItem
-              isExpandable={false}
-              hasIcon
-              title="Unmanaged workloads"
-            />
-          </li>
-        </ul>
-      </li>
-    </ul>
+    <Tree
+      aria-label="Workloads"
+      className="w-72"
+      defaultExpandedIds={['all']}
+      defaultActiveId="cloud"
+      nodes={[
+        {
+          id: 'all',
+          label: 'All workloads',
+          icon: <FolderIcon size={16} />,
+          extras: <Tag variant="info">24</Tag>,
+          children: [
+            {
+              id: 'agents',
+              label: 'Machines with agents',
+              icon: <FolderIcon size={16} />,
+              hasChildren: true,
+            },
+            { id: 'cloud', label: 'Cloud applications' },
+            { id: 'unmanaged', label: 'Unmanaged workloads' },
+          ],
+        },
+      ]}
+    />
   ),
 };
 
-interface DemoTreeNode {
-  id: string;
-  label: string;
-  icon?: React.ReactNode;
-  children?: DemoTreeNode[];
-}
-
 // Four levels: root → group → tenant → workload.
-const workloadTree: DemoTreeNode = {
+const workloadTree: TreeNode = {
   id: 'all',
   label: 'All workloads',
   icon: <FolderIcon size={16} />,
@@ -292,8 +290,16 @@ const workloadTree: DemoTreeNode = {
           label: 'Obsidian Legal Group',
           icon: <FolderIcon size={16} />,
           children: [
-            { id: 'obsidian-dc1', label: 'dc-01.obsidian.local' },
-            { id: 'obsidian-web', label: 'web-01.obsidian.local' },
+            {
+              id: 'obsidian-dc1',
+              label: 'dc-01.obsidian.local',
+              icon: <NodeTreeIcon size={16} />,
+            },
+            {
+              id: 'obsidian-web',
+              label: 'web-01.obsidian.local',
+              icon: <NodeTreeIcon size={16} />,
+            },
           ],
         },
         {
@@ -301,8 +307,16 @@ const workloadTree: DemoTreeNode = {
           label: 'Cedar Grove Capital',
           icon: <FolderIcon size={16} />,
           children: [
-            { id: 'cedar-sql', label: 'sql-01.cedar.local' },
-            { id: 'cedar-file', label: 'file-01.cedar.local' },
+            {
+              id: 'cedar-sql',
+              label: 'sql-01.cedar.local',
+              icon: <NodeTreeIcon size={16} />,
+            },
+            {
+              id: 'cedar-file',
+              label: 'file-01.cedar.local',
+              icon: <NodeTreeIcon size={16} />,
+            },
           ],
         },
       ],
@@ -317,106 +331,61 @@ const workloadTree: DemoTreeNode = {
           label: 'Microsoft 365',
           icon: <FolderIcon size={16} />,
           children: [
-            { id: 'm365-mail', label: 'Mailboxes' },
-            { id: 'm365-sites', label: 'SharePoint sites' },
+            {
+              id: 'm365-mail',
+              label: 'Mailboxes',
+              icon: <NodeTreeIcon size={16} />,
+            },
+            {
+              id: 'm365-sites',
+              label: 'SharePoint sites',
+              icon: <NodeTreeIcon size={16} />,
+            },
           ],
         },
         {
           id: 'gws',
           label: 'Google Workspace',
           icon: <FolderIcon size={16} />,
-          children: [{ id: 'gws-drive', label: 'Shared drives' }],
+          children: [
+            {
+              id: 'gws-drive',
+              label: 'Shared drives',
+              icon: <NodeTreeIcon size={16} />,
+            },
+          ],
         },
       ],
     },
-    { id: 'unmanaged', label: 'Unmanaged workloads' },
+    {
+      id: 'unmanaged',
+      label: 'Unmanaged workloads',
+      icon: <NodeTreeIcon size={16} />,
+    },
   ],
 };
 
-// Everything the interaction needs — the open/closed map, the toggle handler and
-// the nested-list rendering — lives here in the consumer, because `TreeItem` is a
-// single stateless row by design. Collapsed branches are unmounted rather than
-// hidden: the row holds no state, animation or measurement worth preserving.
-function ExpandableWorkloadTree() {
-  const [expanded, setExpanded] = React.useState<Record<string, boolean>>({
-    all: true,
-    agents: true,
-    obsidian: true,
-  });
-  const toggle = (id: string) =>
-    setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
-
-  // `level` is the 1-based ARIA depth. The `<li role="treeitem">` is authored
-  // by hand (not composed through `render`) so that a branch node's nested
-  // `<ul role="group">` can be its DOM *child* — both HTML's content model
-  // (a `<ul>` may only contain `<li>`s) and ARIA ownership (a treeitem's group
-  // must be reachable from it) require that. `TreeItem` renders as its
-  // default `<div>`, and carries the click/keyboard/focus behavior — the `<li>`
-  // only carries the tree semantics.
-  const renderNode = (
-    node: DemoTreeNode,
-    level = 1,
-    posInSet = 1,
-    setSize = 1
-  ): React.ReactNode => {
-    const branch = !!node.children?.length;
-    const open = branch && !!expanded[node.id];
-
-    return (
-      <li
-        key={node.id}
-        role="treeitem"
-        aria-level={level}
-        aria-posinset={posInSet}
-        aria-setsize={setSize}
-        {...(branch ? { 'aria-expanded': open } : {})}
-      >
-        <TreeItem
-          onClick={branch ? () => toggle(node.id) : undefined}
-          onKeyDown={
-            branch
-              ? (event) => {
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault();
-                    toggle(node.id);
-                  }
-                }
-              : undefined
-          }
-          className={branch ? 'cursor-pointer' : undefined}
-          isExpandable={branch}
-          expanded={open}
-          hasIcon
-          icon={node.icon ?? <NodeTreeIcon size={16} />}
-          title={node.label}
-          tabIndex={level === 1 ? 0 : -1}
-        />
-        {open && (
-          <ul role="group" className="ps-4">
-            {node.children!.map((child, index) =>
-              renderNode(child, level + 1, index + 1, node.children!.length)
-            )}
-          </ul>
-        )}
-      </li>
-    );
-  };
-
-  return (
-    <ul role="tree" aria-label="Workloads" className="w-80">
-      {renderNode(workloadTree)}
-    </ul>
-  );
-}
-
-/**
- * A working four-level tree: clicking an expandable row toggles its `aria-expanded`
- * and mounts/unmounts the nested `<ul role="group">` beneath it. All of that state
- * is the consumer's — the story's — since `TreeItem` deliberately renders one row
- * and nothing else. The root row is the tree's single tab stop (`tabIndex={0}`,
- * every descendant `-1`) and Enter/Space activate the same toggle as a click;
- * full arrow-key roving navigation is out of scope for this demo.
- */
+/** A four-level Tree using TreeItem for the visual rows. */
 export const ExpandCollapseTree: Story = {
-  render: () => <ExpandableWorkloadTree />,
+  parameters: {
+    docs: {
+      source: {
+        code: `import { Tree } from '@acronis-platform/ui-react';
+
+<Tree
+  aria-label="Workloads"
+  nodes={[workloadTree]}
+  defaultExpandedIds={['all', 'agents', 'obsidian']}
+/>`,
+      },
+    },
+  },
+  render: () => (
+    <Tree
+      aria-label="Workloads"
+      className="w-80"
+      nodes={[workloadTree]}
+      defaultExpandedIds={['all', 'agents', 'obsidian']}
+    />
+  ),
 };

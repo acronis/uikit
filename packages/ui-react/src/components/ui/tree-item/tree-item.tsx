@@ -19,13 +19,12 @@ import { Checkbox } from '../checkbox';
 // anything nor emits a change event. The quarter turn is this implementation's
 // own addition rather than a Figma variant: without it the affordance silently
 // contradicts the `aria-expanded` the consumer is already publishing. The
-// consumer composes several `TreeItem`s, owns the expand/collapse state, and
-// renders the nested level itself. Same scope decision as `Breadcrumb`, which
-// ships the nav/ol/li primitives without owning the trail.
+// `Tree` composes these rows and owns the expand/collapse state, nested levels,
+// and keyboard navigation. Applications can also use this row on its own.
 //
 // For the same reason no `role="treeitem"` is forced here: a real ARIA tree
-// needs a `role="tree"` owner, `aria-expanded`, `aria-level`, and roving
-// tabindex — all of which live in the composition, not in a standalone row.
+// needs a `role="tree"` owner and managed keyboard focus. The container also
+// sets the applicable ARIA states and properties for each row.
 // Forcing the role on an orphan row would produce an *invalid* tree rather than
 // an accessible one. The row is a plain `<div>` (polymorphic via `render`, so a
 // consumer can make it the `<li role="treeitem">` its own tree needs), and it is
@@ -39,27 +38,16 @@ import { Checkbox } from '../checkbox';
 // `--ui-glyph-on-surface-primary` (chevron + leading icon),
 // `--ui-background-surface-hover` / `--ui-background-surface-active` (row
 // background), `--ui-focus-primary` (focus ring) — and the *layout* numbers are
-// plain Tailwind utilities matching the design's pixel values (8px gap /
-// padding, 128px min row width, 4px slot padding, 16px minimum extras well).
-// That split is the existing convention: the no-fallback rule covers colors,
-// which must never be hand-authored, while `button.tsx` likewise writes its
-// focus ring as a literal `ring-[3px]`.
-//
-// ── States ──
-// The Figma `state` axis (idle / hover / active / focus) is not four CSS
-// pseudo-classes. Its `active` swatch renders the *same* background as
-// `variant=selected` (the generated reference code applies the selected
-// background class for it), so it previews a selected row rather than a
-// mousedown. There are consequently three real looks: transparent (idle),
-// `hover:` (pointer), and the highlighted `--ui-background-surface-active`
-// fill driven by the `selected` **prop**. No `:active` pseudo-state is invented,
-// because the design draws none distinct from `selected`.
+// plain Tailwind utilities matching the design's dimensions. The leading
+// inset includes the 8px gap after the zero-width L1 TreeNesting layer.
 const rowClasses = [
-  'flex min-w-32 items-center gap-2 rounded-sm px-2 py-2 transition-colors',
-  'hover:bg-[var(--ui-background-surface-hover)]',
-  // Figma's focus state is the library-standard 3px ring, flush to the row edge
-  // (`button.tsx`, `BreadcrumbLink`), on the row's own 2px `rounded-sm` corner.
-  'focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-[var(--ui-focus-primary)]',
+  'flex min-w-32 items-center gap-2 py-2 ps-4 pe-2 transition-colors focus-visible:outline-none',
+  // When Tree owns focus on the list item, only its own row receives the ring.
+  '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:bg-[var(--ui-background-surface-active)]',
+  '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:rounded-[2px]',
+  '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:ring-[3px]',
+  '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:ring-[var(--ui-focus-primary)]',
+  '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:ring-inset',
 ].join(' ');
 
 /** Shared wrapper for the three fixed-size leading slots (4px vertical inset). */
@@ -161,7 +149,9 @@ const TreeItem = React.forwardRef<HTMLDivElement, TreeItemProps>(
           ...attributes,
           className: cn(
             rowClasses,
-            selected && 'bg-[var(--ui-background-surface-active)]',
+            selected
+              ? 'bg-[var(--ui-background-surface-active)]'
+              : 'hover:bg-[var(--ui-background-surface-hover)] active:bg-[var(--ui-background-surface-active)]',
             className
           ),
           children: (

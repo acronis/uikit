@@ -66,6 +66,8 @@ export interface RenderHint {
    *  demand that a required prop be satisfiable from `meta.args`, and without
    *  them `satisfies Meta<typeof X>` fails typecheck. */
   metaArgs?: string;
+  /** Show the rendered JSX in Storybook's code panel. */
+  dynamicSource?: boolean;
 }
 
 const RENDER: Record<string, RenderHint> = {
@@ -840,6 +842,7 @@ const RENDER: Record<string, RenderHint> = {
   // the only other focusable element — and paints the checkbox's ring, not the
   // row's.
   'tree-item': {
+    dynamicSource: true,
     extraImports: [
       "import { Tag } from '../../tag';",
       "import { FolderIcon } from '@acronis-platform/icons-react/stroke-mono';",
@@ -847,6 +850,13 @@ const RENDER: Record<string, RenderHint> = {
     props:
       'title="All workloads" hasIcon icon={<FolderIcon size={16} />} hasCheckbox tabIndex={0} className="w-72"',
     sample: ['', '      <Tag variant="info">24</Tag>', '    '].join('\n'),
+  },
+  tree: {
+    dynamicSource: true,
+    props: 'nodes={nodes} defaultExpandedIds={["cloud"]} className="w-72"',
+    ariaLabel: 'Workloads',
+    metaArgs: 'nodes',
+    extraImports: ["import { nodes } from './tree-fixtures';"],
   },
   'stepper-item': {
     // `avatar` is a required element slot, and `label` is a prop rather than
@@ -1164,7 +1174,7 @@ ${imports}
 
 const meta = {
   title: 'UI/${index.component}/All States (generated)',
-  component: ${comp},${hint.metaArgs ? `\n  args: { ${hint.metaArgs} },` : ''}
+  component: ${comp},${hint.metaArgs ? `\n  args: { ${hint.metaArgs} },` : ''}${hint.dynamicSource ? "\n  parameters: { docs: { source: { type: 'dynamic', excludeDecorators: true } } }," : ''}
 } satisfies Meta<typeof ${comp}>;
 
 export default meta;

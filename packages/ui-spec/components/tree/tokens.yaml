@@ -1,0 +1,10 @@
+spec_version: '1.0'
+component: Tree
+source: '@acronis-platform/tokens-pd'
+tokens:
+  - name: --ui-focus-primary
+    affects: row
+    description: Inset focus ring on the visual row when its treeitem has keyboard focus.
+  - name: --ui-background-surface-active
+    affects: row
+    description: Active fill under the visual row's keyboard focus ring.

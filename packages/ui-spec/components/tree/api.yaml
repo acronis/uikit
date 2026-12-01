@@ -1,0 +1,64 @@
+spec_version: '1.0'
+component: Tree
+contract:
+  properties:
+    - name: nodes
+      type: readonly TreeNode[]
+      required: true
+      description: >-
+        Root nodes with a tree-wide unique string ID and a localized label. A
+        node can supply children, hasChildren for an unloaded branch, as well
+        as an icon, trailing content or checkState. Check state is true, false,
+        or mixed. Use positionInSet and setSize when only part of a sibling
+        set is supplied. Icons and trailing content are display-only.
+    - name: selectionMode
+      type: single | multiple
+      default: single
+      description: >-
+        Single exposes the active node as selected. Multiple exposes the
+        supplied checkState as checked selection; the active row can still
+        identify which node the application is showing.
+    - name: activeId
+      type: string | null
+      description: Controlled active node ID. Null clears activation.
+    - name: defaultActiveId
+      type: string | null
+      default: null
+      description: Initial active node in uncontrolled mode.
+    - name: expandedIds
+      type: readonly string[]
+      description: Controlled set of expanded branch IDs.
+    - name: defaultExpandedIds
+      type: readonly string[]
+      default: []
+      description: Initially expanded branch IDs in uncontrolled mode.
+    - name: aria-label
+      type: string
+      description: Accessible name when the tree has no visible heading to reference.
+    - name: aria-labelledby
+      type: string
+      description: ID of the visible element that names the tree.
+  events:
+    - name: onActivate
+      payload: '(id: string) => void'
+      description: Reports activation on every row click or activation key, including repeat activation of the same node.
+    - name: onExpandedIdsChange
+      payload: '(ids: readonly string[], change: TreeExpansionChange) => void'
+      description: Reports the next expanded IDs and the affected branch ID and expanded state.
+    - name: onCheckedChange
+      payload: '(id: string, checked: boolean) => void'
+      description: Requests a check state change in multiple mode. The consumer supplies the resulting state.
+adapters:
+  react:
+    component: Tree
+    status: implemented
+    import: "import { Tree } from '@acronis-platform/ui-react'"
+    example: |
+      <Tree
+        aria-label="Workloads"
+        defaultExpandedIds={['cloud']}
+        nodes={[
+          { id: 'cloud', label: 'Cloud', children: [{ id: 'mail', label: 'Mail' }] },
+          { id: 'local', label: 'Local' },
+        ]}
+      />

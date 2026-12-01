@@ -16,9 +16,9 @@ schematic: |
   title    -> --ui-text-on-surface-primary, flex-1, truncates
   extras   -> trailing slot for `children` (action buttons, a count badge)
   row      -> transparent idle fill
-              --ui-background-surface-hover  on :hover
-              --ui-background-surface-active  while `selected`
-              --ui-focus-primary  3px :focus-visible ring on a 2px radius
+              --ui-background-surface-hover  on :hover while unselected
+              --ui-background-surface-active  while selected, pressed or keyboard-focused
+              --ui-focus-primary  3px inset focus ring with a 2px radius
 
 root:
   element: div
@@ -86,11 +86,6 @@ layout:
   align: center
   order: [expander, checkbox, icon, title, extras]
 
-# The Figma `state` axis is not four pseudo-classes. `active` renders the same
-# background as `variant=selected` (its generated reference code applies the
-# selected background class), so it previews a selected row rather than a
-# mousedown — it is folded into the `selected` prop below, and no `:active`
-# pseudo-state is invented.
 states:
   - id: expanded
     trigger: 'expanded === true (and isExpandable)'
@@ -103,12 +98,17 @@ states:
     prop: selected
     affects: [row]
   - id: hover
-    trigger: pointer over the row
+    trigger: Pointer over an unselected row.
     kind: pseudo
     pseudo: ':hover'
     affects: [row]
+  - id: active
+    trigger: The row is pressed.
+    kind: pseudo
+    pseudo: ':active'
+    affects: [row]
   - id: focus-visible
-    trigger: the row receives keyboard focus (consumer-supplied tab stop)
+    trigger: The row or its owning Tree node receives keyboard focus.
     kind: pseudo
     pseudo: ':focus-visible'
     affects: [row]

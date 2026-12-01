@@ -1,0 +1,12 @@
+spec_version: '1.0'
+component: Tree
+name: tree
+status: ready
+category: navigation
+description: >-
+  A hierarchical list with WAI-ARIA tree keyboard navigation, one tab stop,
+  controlled or uncontrolled expansion and activation, and optional tri-state
+  checkboxes. Uses TreeItem for the visual row.
+dependencies:
+  components:
+    - tree-item

@@ -15,13 +15,9 @@ component: TreeItem
 #
 # The row's **layout** numbers are deliberately not tokens: the legacy
 # `componentLegacy/tree/global/units/*` spacing variables are not emitted into
-# tokens-pd at all, so the 8px gap / 8px padding / 128px minimum row width, the
-# 4px slot inset, the 16px icons, and the 16px minimum extras well are written as
-# plain Tailwind utilities matching the design's pixel values. That is the same
-# call `button.tsx` makes for its literal `ring-[3px]` focus ring: the hard rule
-# covers color, not every geometric constant. When the design team migrates the
-# Tree component to `brand.components` and a `--ui-tree-item-*` tier lands, both
-# the colors and the geometry should be re-pointed at it.
+# tokens-pd, so the gap, row padding, slot sizes and inset focus ring use
+# Tailwind utilities. The start padding includes the gap after the zero-width
+# L1 nesting layer in Figma.
 source: '@acronis-platform/tokens-pd'
 
 tokens:
@@ -36,17 +32,12 @@ tokens:
       sets its own color overrides it.
   - name: --ui-background-surface-hover
     affects: row
-    description: Row background while the pointer is over it.
+    description: Row background while the pointer is over an unselected row.
   - name: --ui-background-surface-active
     affects: row
-    description: >-
-      Row background while `selected`. The design's `state=active` swatch paints
-      this same fill, which is why `active` is folded into the `selected` prop
-      rather than wired to `:active`.
+    description: Row background while selected, pressed, or keyboard-focused.
   - name: --ui-focus-primary
     affects: row
     description: >-
-      The 3px `focus-visible` ring, flush to the row edge on its 2px radius —
-      the library-wide focus token (`Button`, `BreadcrumbLink`), so a focusable
-      row focuses like every other control in the kit. Only ever visible once a
-      consumer gives the row a tab stop.
+      Inset focus ring visible when the row or its owning Tree node has keyboard
+      focus.
