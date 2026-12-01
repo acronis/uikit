@@ -210,23 +210,15 @@ export const RolePicker: Story = {
       <InputSelectContent className="w-[var(--anchor-width)]">
         <InputSelectItem
           value="read-only"
-          textValue="Read-only administrator"
-          className="items-start [&>span[aria-hidden]:last-child]:h-6"
+          description="View details about the partner and its customers."
         >
-          <span className="block">Read-only administrator</span>
-          <span className="block text-sm leading-6 whitespace-normal text-muted-foreground">
-            View details about the partner and its customers.
-          </span>
+          Read-only administrator
         </InputSelectItem>
         <InputSelectItem
           value="admin"
-          textValue="Administrator"
-          className="items-start [&>span[aria-hidden]:last-child]:h-6"
+          description="Manage the partner, its customers, and their users."
         >
-          <span className="block">Administrator</span>
-          <span className="block text-sm leading-6 whitespace-normal text-muted-foreground">
-            Manage the partner, its customers, and their users.
-          </span>
+          Administrator
         </InputSelectItem>
       </InputSelectContent>
     </InputSelect>

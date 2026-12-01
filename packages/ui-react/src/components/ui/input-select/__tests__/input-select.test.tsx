@@ -100,6 +100,36 @@ describe('InputSelect', () => {
     ).toBeNull();
   });
 
+  it('associates the option description while keeping its name and selected label', async () => {
+    render(
+      <InputSelect items={{ apple: 'Apple' }}>
+        <span id="availability" hidden>
+          Available today.
+        </span>
+        <InputSelectTrigger aria-label="Fruit">
+          <InputSelectValue placeholder="Select an option" />
+        </InputSelectTrigger>
+        <InputSelectContent>
+          <InputSelectItem
+            value="apple"
+            aria-describedby="availability"
+            description={<em>A crisp fruit.</em>}
+          >
+            Apple
+          </InputSelectItem>
+        </InputSelectContent>
+      </InputSelect>
+    );
+    const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+    await userEvent.click(trigger);
+    const option = screen.getByRole('option', { name: 'Apple' });
+    expect(option).toHaveAccessibleDescription(
+      'Available today. A crisp fruit.'
+    );
+    await userEvent.click(option);
+    expect(trigger).toHaveTextContent(/^Apple$/);
+  });
+
   it('applies the idle input-select token classes to the trigger', () => {
     render(<Field />);
     expect(screen.getByRole('combobox', { name: 'Fruit' })).toHaveClass(
@@ -816,6 +846,29 @@ describe('InputSelect in-dropdown search', () => {
     expect(
       screen.getByText('Cherry node').closest('[role="option"]')
     ).not.toBeVisible();
+  });
+
+  it('filters a described option by its label instead of its description', async () => {
+    render(
+      <InputSelect>
+        <InputSelectTrigger aria-label="Fruit">
+          <InputSelectValue placeholder="Select an option" />
+        </InputSelectTrigger>
+        <InputSelectContent>
+          <InputSelectSearch aria-label="Filter" />
+          <InputSelectItem value="apple" description="Crisp and sweet">
+            Apple
+          </InputSelectItem>
+        </InputSelectContent>
+      </InputSelect>
+    );
+    await userEvent.click(screen.getByRole('combobox', { name: 'Fruit' }));
+    const search = screen.getByRole('searchbox', { name: 'Filter' });
+    await userEvent.type(search, 'crisp');
+    expect(screen.queryByRole('option', { name: 'Apple' })).toBeNull();
+    await userEvent.clear(search);
+    await userEvent.type(search, 'apple');
+    expect(screen.getByRole('option', { name: 'Apple' })).toBeVisible();
   });
 
   it('drops filtered-out items from the accessibility tree while keeping them mounted', async () => {

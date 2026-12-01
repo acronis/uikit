@@ -96,6 +96,8 @@ import {
 | `InputSelectStatus`       | `<div>`    | Loading / empty / error row shown instead of items.               |
 
 A selected single-select option displays the full `Check` glyph at 16 × 16 px.
+Pass `description` to `InputSelectItem` for secondary text underneath its label.
+The label remains the selected value and the default search text.
 
 `useInputSelectFilter()` reads the search query set by `InputSelectSearch`;
 use it inside a custom tree/item renderer to filter items the flat

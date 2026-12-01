@@ -145,6 +145,7 @@ tokens:
       affects: item,
     }
   - { name: --ui-input-select-dropdown-item-global-label-color, affects: item }
+  - { name: --ui-text-on-surface-secondary, affects: item-description }
   - {
       name: --ui-input-select-dropdown-item-unselected-container-color-idle,
       affects: item,
@@ -188,6 +189,7 @@ tokens:
       description: Expand/collapse chevron color,
     }
   - { name: --ui-checkbox-global-box-size, affects: indicator }
+  - { name: --ui-checkbox-global-box-margin-y, affects: indicator }
   - { name: --ui-checkbox-global-box-border-radius, affects: indicator }
   - { name: --ui-checkbox-global-box-border-width, affects: indicator }
   - { name: --ui-checkbox-unchecked-box-border-color-idle, affects: indicator }
