@@ -139,6 +139,7 @@ describe('InputSelect', () => {
         aria-label="Custom apple name"
         aria-describedby="details"
       />,
+      'Custom apple name',
     ],
     [
       'callback',
@@ -149,10 +150,16 @@ describe('InputSelect', () => {
           aria-describedby="details availability"
         />
       ),
+      'Custom apple name',
     ],
-  ] satisfies [string, InputSelectItemProps['render']][])(
+    [
+      'element with an unset label',
+      <div key="option" aria-label={undefined} aria-describedby="details" />,
+      'Item apple name',
+    ],
+  ] satisfies [string, InputSelectItemProps['render'], string][])(
     'preserves the accessible name and descriptions from a render %s',
-    async (_kind, renderOption) => {
+    async (_kind, renderOption, accessibleName) => {
       render(
         <InputSelect items={{ apple: 'Apple' }}>
           <span id="option-name" hidden>
@@ -171,6 +178,7 @@ describe('InputSelect', () => {
             <InputSelectItem
               value="apple"
               render={renderOption}
+              aria-label="Item apple name"
               aria-describedby="availability"
               description="A crisp fruit."
             >
@@ -182,7 +190,7 @@ describe('InputSelect', () => {
       const trigger = screen.getByRole('combobox', { name: 'Fruit' });
       await userEvent.click(trigger);
       const option = screen.getByRole('option');
-      expect(option).toHaveAccessibleName('Custom apple name');
+      expect(option).toHaveAccessibleName(accessibleName);
       expect(option).toHaveAccessibleDescription(
         'Grown locally. Available today. A crisp fruit.'
       );
