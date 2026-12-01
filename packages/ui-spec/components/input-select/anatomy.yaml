@@ -103,8 +103,9 @@ parts:
     optional: true
   - id: indicator
     description: >-
-      Selection indicator on the item — a trailing check (single) or a leading
-      checkbox (multiple).
+      The selected single-select item shows a trailing full `Check` glyph in a
+      16 × 16 px icon box. In multiple selection, each item shows a leading
+      checkbox that uses the compact `CheckSmall` glyph when checked.
     element: span
   - id: status
     description: >-

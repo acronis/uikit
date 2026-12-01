@@ -26,8 +26,10 @@ trigger takes the error border.
 
 **Given** an open popup
 **When** an item is clicked or activated with Enter
-**Then** the value updates (emits `value-change`), the selected row tints and shows a
-trailing check, the trigger shows the resolved label, and the popup closes.
+**Then** the value updates (emits `value-change`), the trigger shows the resolved
+label, and the popup closes. Whenever the popup is open with a selected value,
+only the selected row tints for selection and shows the trailing 16 × 16 px
+full `Check` glyph.
 
 ## Multiple selection
 

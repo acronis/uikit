@@ -95,6 +95,8 @@ import {
 | `InputSelectError`        | `<p>`      | Error message; replaces the description.                          |
 | `InputSelectStatus`       | `<div>`    | Loading / empty / error row shown instead of items.               |
 
+A selected single-select option displays the full `Check` glyph at 16 × 16 px.
+
 `useInputSelectFilter()` reads the search query set by `InputSelectSearch`;
 use it inside a custom tree/item renderer to filter items the flat
 `InputSelectItem` auto-filter doesn't cover.
