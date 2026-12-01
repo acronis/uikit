@@ -83,6 +83,8 @@
 - **Selection indicator:** the option exposes `aria-selected`. The trailing single-select
   check and the leading multi-select checkbox are decorative. The option itself is
   the focusable control.
+- **Clipped labels:** keyboard focus on an option reveals its full visible label
+  in a tooltip. The option keeps its full accessible name and its existing tab stop.
 - **Option description:** the option label supplies the accessible name and the
   secondary line supplies `aria-describedby`. A custom accessible name can be supplied
   on the option or its rendered element. IDs supplied through either path are added to

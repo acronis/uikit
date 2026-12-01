@@ -247,7 +247,9 @@ const longOptionLabel =
   'An extended option label that should end with an ellipsis when the dropdown is narrow';
 
 export const LongOptionLabel: Story = {
-  parameters: { docs: { source: { type: 'dynamic', excludeDecorators: true } } },
+  parameters: {
+    docs: { source: { type: 'dynamic', excludeDecorators: true } },
+  },
   decorators: [
     (Story) => (
       <TooltipProvider delay={0}>
@@ -272,37 +274,40 @@ export const LongOptionLabel: Story = {
     </InputSelect>
   ),
   play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
     const trigger = await within(canvasElement).findByRole('combobox', {
       name: 'Management mode',
     });
-    await userEvent.click(trigger);
+    await userEvent.tab();
+    expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{ArrowDown}');
 
-    const popup = await within(canvasElement.ownerDocument.body).findByRole(
-      'listbox'
-    );
+    const popup = await body.findByRole('listbox');
     const option = within(popup).getByRole('option', { name: longOptionLabel });
+    const tooltip = () =>
+      body.getByText(longOptionLabel, { selector: '[data-side][data-open]' });
 
-    const label = await waitFor(() => {
-      const element = within(option).getByText(longOptionLabel);
+    await waitFor(() => {
+      const label = within(option).getByText(longOptionLabel);
       expect(
         Math.abs(popup.offsetWidth - trigger.offsetWidth)
       ).toBeLessThanOrEqual(1);
       expect(popup.scrollWidth).toBe(popup.clientWidth);
-      expect(element.scrollWidth).toBeGreaterThan(element.clientWidth);
-      expect(getComputedStyle(element).textOverflow).toBe('ellipsis');
-      // TruncateText attaches the tooltip trigger after measuring overflow.
-      expect(element).toHaveAttribute('id');
-      return element;
+      expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+      expect(getComputedStyle(label).textOverflow).toBe('ellipsis');
+      expect(option).toHaveFocus();
+      expect(tooltip()).toBeVisible();
     });
 
-    await userEvent.hover(label);
+    await userEvent.keyboard('{ArrowDown}');
     await waitFor(() => {
-      const copies = within(canvasElement.ownerDocument.body).getAllByText(
-        longOptionLabel
-      );
-      expect(copies).toHaveLength(2);
-      expect(copies.find((element) => element !== label)).toBeVisible();
+      expect(
+        within(popup).getByRole('option', { name: 'Self-service' })
+      ).toHaveFocus();
+      expect(body.getAllByText(longOptionLabel)).toHaveLength(1);
     });
+    await userEvent.hover(option);
+    await waitFor(() => expect(tooltip()).toBeVisible());
   },
 };
 
