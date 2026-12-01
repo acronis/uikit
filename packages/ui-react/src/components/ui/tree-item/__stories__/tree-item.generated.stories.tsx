@@ -37,7 +37,10 @@ export const States: Story = {
 };
 
 export const Hover: Story = {
-  parameters: { pseudo: { hover: true } },
+  parameters: {
+    pseudo: { hover: true },
+    snapshot: { hoverSelector: '[data-slot="tree-item"]' },
+  },
   render: () => (
     <TreeItem
       title="All workloads"
@@ -53,7 +56,10 @@ export const Hover: Story = {
 };
 
 export const Active: Story = {
-  parameters: { pseudo: { active: true } },
+  parameters: {
+    pseudo: { active: true },
+    snapshot: { pressSelector: '[data-slot="tree-item"]' },
+  },
   render: () => (
     <TreeItem
       title="All workloads"

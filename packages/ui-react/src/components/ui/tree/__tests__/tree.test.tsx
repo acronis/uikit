@@ -1,6 +1,7 @@
 import * as React from 'react';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createPortal } from 'react-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { Tree, type TreeNode } from '../../../../index';
@@ -232,8 +233,9 @@ describe('Tree', () => {
     expect(node('Cloud')).toHaveFocus();
     expect(tabStops()).toEqual([node('Cloud')]);
 
-    rerender(<Tree aria-label="Workloads" nodes={[]} expandedIds={[]} />);
-    expect(screen.getByRole('tree')).toHaveFocus();
+    rerender(<Tree aria-label="Workloads" nodes={[]} />);
+    expect(screen.getByRole('group', { name: 'Workloads' })).toHaveFocus();
+    expect(screen.queryByRole('tree')).not.toBeInTheDocument();
     rerender(
       <Tree
         aria-label="Workloads"
@@ -244,6 +246,78 @@ describe('Tree', () => {
     expect(node('New')).toHaveFocus();
     expect(tabStops()).toEqual([node('New')]);
   });
+
+  it('exposes an empty or loading group without a tree tab stop', async () => {
+    const user = userEvent.setup();
+    const example = (loading: boolean) => (
+      <>
+        <button>Before</button>
+        <Tree
+          aria-label="Workloads"
+          aria-busy={loading || undefined}
+          nodes={[]}
+          selectionMode="multiple"
+        />
+        <button>After</button>
+      </>
+    );
+    const { rerender } = render(example(true));
+    const group = screen.getByRole('group', { name: 'Workloads' });
+    expect(group).toHaveAttribute('aria-busy', 'true');
+    expect(group).not.toHaveAttribute('aria-multiselectable');
+    expect(screen.queryByRole('tree')).not.toBeInTheDocument();
+    await user.tab();
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+
+    rerender(example(false));
+    expect(group).not.toHaveAttribute('aria-busy');
+    expect(screen.queryByRole('treeitem')).not.toBeInTheDocument();
+  });
+
+  it.each([{ outsideClaimsFocus: true }, { outsideClaimsFocus: false }])(
+    'recovers shadow tree focus only if unclaimed (outside focus: $outsideClaimsFocus)',
+    ({ outsideClaimsFocus }) => {
+      const host = document.createElement('div');
+      document.body.append(host);
+      const shadow = host.attachShadow({ mode: 'open' });
+      // React attempts to restore focus to the former shadow host during commit.
+      // Browsers ignore focus() on this plain div, while happy-dom accepts it.
+      vi.spyOn(host, 'focus').mockImplementation(() => {});
+      const example = (replaced: boolean) => (
+        <>
+          {replaced && outsideClaimsFocus && <button autoFocus>Outside</button>}
+          {createPortal(
+            <Tree
+              aria-label="Workloads"
+              nodes={replaced ? [{ id: 'new', label: 'New' }] : nodes}
+            />,
+            shadow
+          )}
+        </>
+      );
+      const { rerender, unmount } = render(example(false));
+      try {
+        const cloud = shadow.querySelector<HTMLElement>('[aria-label="Cloud"]');
+        expect(cloud).not.toBeNull();
+        act(() => cloud?.focus());
+        expect(shadow.activeElement).toBe(cloud);
+
+        rerender(example(true));
+        const newRow = shadow.querySelector('[role="treeitem"]');
+        expect(newRow).toHaveAttribute('tabindex', '0');
+        if (outsideClaimsFocus) {
+          expect(screen.getByRole('button', { name: 'Outside' })).toHaveFocus();
+          expect(shadow.activeElement).toBeNull();
+        } else {
+          expect(shadow.activeElement).toBe(newRow);
+        }
+      } finally {
+        unmount();
+        host.remove();
+      }
+    }
+  );
 
   it('scrolls a newly visible active row without moving focus back into the tree', async () => {
     const user = userEvent.setup();

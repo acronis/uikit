@@ -1,7 +1,8 @@
 import * as React from 'react';
 import { FolderIcon } from '@acronis-platform/icons-react/stroke-mono';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { expect, userEvent, within } from 'storybook/test';
+import { createPortal } from 'react-dom';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 
 import { Tree, type TreeNode } from '../tree';
 import { nodes } from './tree-fixtures';
@@ -176,5 +177,79 @@ export const FocusRecovery: Story = {
     ).toHaveFocus();
     await userEvent.tab({ shift: true });
     await expect(replacement).toHaveFocus();
+  },
+};
+
+export const EmptyAndLoading: Story = {
+  tags: ['!autodocs'],
+  parameters: {
+    snapshot: { skip: true },
+    docs: { source: { type: 'dynamic', excludeDecorators: true } },
+  },
+  render: () => (
+    <>
+      <Tree aria-label="Empty workloads" nodes={[]} />
+      <Tree aria-label="Loading workloads" aria-busy nodes={[]} />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const empty = canvas.getByRole('group', { name: 'Empty workloads' });
+    const loading = canvas.getByRole('group', { name: 'Loading workloads' });
+
+    await expect(canvas.queryByRole('tree')).not.toBeInTheDocument();
+    await expect(empty).not.toHaveAttribute('aria-busy');
+    await expect(loading).toHaveAttribute('aria-busy', 'true');
+  },
+};
+
+function ShadowReplacingTree() {
+  const hostRef = React.useRef<HTMLDivElement>(null);
+  const [shadow, setShadow] = React.useState<ShadowRoot | null>(null);
+  const [currentNodes, setNodes] = React.useState(nodes);
+
+  React.useEffect(() => {
+    const host = hostRef.current;
+    if (host) setShadow(host.shadowRoot ?? host.attachShadow({ mode: 'open' }));
+  }, []);
+
+  return (
+    <>
+      <div ref={hostRef} data-testid="tree-shadow-host" />
+      {shadow &&
+        createPortal(
+          <Tree
+            aria-label="Workloads"
+            nodes={currentNodes}
+            onActivate={() => setNodes([{ id: 'new', label: 'New source' }])}
+          />,
+          shadow
+        )}
+    </>
+  );
+}
+
+export const ShadowFocusRecovery: Story = {
+  tags: ['!autodocs'],
+  parameters: { snapshot: { skip: true }, docs: { codePanel: false } },
+  render: () => <ShadowReplacingTree />,
+  play: async ({ canvasElement }) => {
+    const host = within(canvasElement).getByTestId('tree-shadow-host');
+    await waitFor(() => {
+      expect(
+        host.shadowRoot?.querySelector('[aria-label="Cloud"]')
+      ).toBeTruthy();
+    });
+    const cloud = host.shadowRoot?.querySelector<HTMLElement>(
+      '[aria-label="Cloud"]'
+    );
+    cloud?.focus();
+    await expect(host.shadowRoot?.activeElement).toBe(cloud);
+
+    await userEvent.keyboard('{Enter}');
+    await expect(host.shadowRoot?.activeElement).toHaveAttribute(
+      'aria-label',
+      'New source'
+    );
   },
 };

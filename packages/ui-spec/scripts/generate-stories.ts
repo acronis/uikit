@@ -68,6 +68,8 @@ export interface RenderHint {
   metaArgs?: string;
   /** Show the rendered JSX in Storybook's code panel. */
   dynamicSource?: boolean;
+  /** Element to hover or press when capturing a pseudo-state baseline. */
+  pointerSnapshotSelector?: string;
 }
 
 const RENDER: Record<string, RenderHint> = {
@@ -843,6 +845,7 @@ const RENDER: Record<string, RenderHint> = {
   // row's.
   'tree-item': {
     dynamicSource: true,
+    pointerSnapshotSelector: '[data-slot="tree-item"]',
     extraImports: [
       "import { Tag } from '../../tag';",
       "import { FolderIcon } from '@acronis-platform/icons-react/stroke-mono';",
@@ -1118,8 +1121,12 @@ export const Matrix: Story = {
 };`);
     } else if (PSEUDO_KEY[state.pseudo]) {
       const key = PSEUDO_KEY[state.pseudo];
+      const pointerKey = key === 'hover' ? 'hoverSelector' : 'pressSelector';
+      const snapshot = hint.pointerSnapshotSelector
+        ? `, snapshot: { ${pointerKey}: ${JSON.stringify(hint.pointerSnapshotSelector)} }`
+        : '';
       parts.push(`export const ${cap(key)}: Story = {
-  parameters: { pseudo: { ${key}: true } },
+  parameters: { pseudo: { ${key}: true }${snapshot} },
   render: () => ${base},
 };`);
     }

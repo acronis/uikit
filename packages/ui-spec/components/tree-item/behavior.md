@@ -36,11 +36,12 @@
 
 ## Selection is a prop, not an interaction
 
-- **Given** `selected={false}` (the default)
+- **Given** an idle row with `selected={false}` (the default)
   **Then** the row background is transparent.
-- **Given** the pointer over the row
-  **Then** the background takes the hover token — regardless of `selected`,
-  since the design draws hover as its own swatch.
+- **Given** an unselected row is hovered without being pressed or keyboard-focused
+  **Then** the background takes the `--ui-background-surface-hover` token.
+- **Given** the row is pressed or keyboard-focused
+  **Then** the background takes the `--ui-background-surface-active` token.
 - **Given** `selected`
   **Then** the background takes the highlighted `--ui-background-surface-active`
   fill persistently, and the row carries `data-selected` so a consumer can key

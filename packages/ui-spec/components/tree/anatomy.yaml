@@ -9,7 +9,7 @@ schematic: |
 root:
   element: ul
   role: tree
-  description: Named list that contains the root nodes and manages keyboard navigation.
+  description: Named tree that contains the root nodes and manages keyboard navigation. The same element is a named group while empty.
 parts:
   - id: node
     element: li

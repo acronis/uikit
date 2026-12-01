@@ -7,6 +7,54 @@ import {
   resolveVisualColorMode,
 } from './visual-regression';
 
+type StoryPage = Parameters<NonNullable<TestRunnerConfig['postVisit']>>[0];
+
+async function captureStory(
+  page: StoryPage,
+  fullPage: boolean
+): Promise<Buffer> {
+  if (fullPage) {
+    // Tall stories need the full page so nothing is clipped.
+    return page.screenshot({ animations: 'disabled', fullPage: true });
+  }
+  // Floating UI (dialogs, menus, listboxes) renders in a portal outside
+  // #storybook-root. When such an overlay is open, capture the union of the
+  // story root (the trigger) and the overlay so the control AND its popup
+  // are both in frame — framing the overlay alone clips the trigger above it.
+  const overlay = page
+    .locator(
+      '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
+    )
+    .first();
+  const hasOverlay = (await overlay.count()) > 0;
+  const targets = hasOverlay
+    ? [page.locator('#storybook-root'), overlay]
+    : [page.locator('#storybook-root')];
+  const boxes = (await Promise.all(targets.map((t) => t.boundingBox()))).filter(
+    (b): b is NonNullable<typeof b> => b !== null
+  );
+  const padding = 24;
+  const viewport = page.viewportSize();
+  const clip =
+    boxes.length && viewport
+      ? (() => {
+          const minX = Math.min(...boxes.map((b) => b.x));
+          const minY = Math.min(...boxes.map((b) => b.y));
+          const maxX = Math.max(...boxes.map((b) => b.x + b.width));
+          const maxY = Math.max(...boxes.map((b) => b.y + b.height));
+          const x = Math.max(0, minX - padding);
+          const y = Math.max(0, minY - padding);
+          return {
+            x,
+            y,
+            width: Math.min(maxX - minX + padding * 2, viewport.width - x),
+            height: Math.min(maxY - minY + padding * 2, viewport.height - y),
+          };
+        })()
+      : undefined;
+  return page.screenshot({ animations: 'disabled', clip });
+}
+
 const config: TestRunnerConfig = {
   setup() {
     expect.extend({ toMatchImageSnapshot });
@@ -64,59 +112,26 @@ const config: TestRunnerConfig = {
     }, colorMode);
     await page.waitForTimeout(50);
 
-    // Real CSS `:hover` can only be produced by moving the actual mouse, which
-    // is a Playwright-level capability — `userEvent.hover()` inside a `play`
-    // function dispatches synthetic pointer events and never activates a
-    // `hover:` utility. Stories that need a hovered state captured opt in with
-    // parameters.snapshot.hoverSelector.
-    const hoverSelector = storyContext.parameters?.snapshot?.hoverSelector;
-    if (typeof hoverSelector === 'string') {
-      await page.hover(hoverSelector);
-      // Let the hover colour transition finish before the screenshot.
-      await page.waitForTimeout(200);
-    }
+    // Use real pointer input so the browser applies CSS :hover and :active.
+    const { hoverSelector, pressSelector } =
+      storyContext.parameters?.snapshot ?? {};
+    const press = typeof pressSelector === 'string';
+    const pointerSelector = press ? pressSelector : hoverSelector;
+    if (typeof pointerSelector === 'string') await page.hover(pointerSelector);
+    if (press) await page.mouse.down();
 
     let image: Buffer;
-    if (snapshotFullPage) {
-      // Some stories are too tall for the default viewport — capture the full
-      // page so nothing is clipped.
-      image = await page.screenshot({ animations: 'disabled', fullPage: true });
-    } else {
-      // Floating UI (dialogs, menus, listboxes) renders in a portal outside
-      // #storybook-root. When such an overlay is open, capture the union of the
-      // story root (the trigger) and the overlay so the control AND its popup
-      // are both in frame — framing the overlay alone clips the trigger above it.
-      const overlay = page
-        .locator(
-          '[role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"]'
-        )
-        .first();
-      const hasOverlay = (await overlay.count()) > 0;
-      const targets = hasOverlay
-        ? [page.locator('#storybook-root'), overlay]
-        : [page.locator('#storybook-root')];
-      const boxes = (await Promise.all(targets.map((t) => t.boundingBox()))).filter(
-        (b): b is NonNullable<typeof b> => b !== null
-      );
-      const padding = 24;
-      const viewport = page.viewportSize();
-      const clip = boxes.length && viewport
-        ? (() => {
-            const minX = Math.min(...boxes.map((b) => b.x));
-            const minY = Math.min(...boxes.map((b) => b.y));
-            const maxX = Math.max(...boxes.map((b) => b.x + b.width));
-            const maxY = Math.max(...boxes.map((b) => b.y + b.height));
-            const x = Math.max(0, minX - padding);
-            const y = Math.max(0, minY - padding);
-            return {
-              x,
-              y,
-              width: Math.min(maxX - minX + padding * 2, viewport.width - x),
-              height: Math.min(maxY - minY + padding * 2, viewport.height - y),
-            };
-          })()
-        : undefined;
-      image = await page.screenshot({ animations: 'disabled', clip });
+    try {
+      // Let the pointer-state color transition finish before capture.
+      if (typeof pointerSelector === 'string') await page.waitForTimeout(200);
+      image = await captureStory(page, snapshotFullPage);
+    } finally {
+      if (press) {
+        // Release away from the target so capturing a press does not click it.
+        await page.mouse.move(-1, -1).finally(() => page.mouse.up());
+        // The reused page must start subsequent focus stories in keyboard mode.
+        await page.keyboard.press('Tab');
+      }
     }
     expect(image).toMatchImageSnapshot({
       customSnapshotsDir: `${process.cwd()}/test/__snapshots__`,

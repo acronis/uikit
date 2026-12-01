@@ -147,6 +147,7 @@ const Tree = React.forwardRef<HTMLUListElement, TreeProps>(
       () => collectVisibleRows(nodes, expandedIds),
       [expandedIds, nodes]
     );
+    const empty = roots.length === 0;
     const visibleActiveId =
       activeId !== null && byId.has(activeId) ? activeId : undefined;
     const preferredId = multiple
@@ -164,14 +165,15 @@ const Tree = React.forwardRef<HTMLUListElement, TreeProps>(
       if (!root) return;
 
       const activeElement = getActiveElement(root);
+      // A shadow root reports null when a control elsewhere owns focus.
+      const { activeElement: documentFocus, body } = root.ownerDocument;
       const previous = lastFocusedItem.current;
       const lostFocusedRow = previous && !previous.isConnected;
       if (lostFocusedRow) lastFocusedItem.current = null;
 
       if (
         activeElement === root ||
-        (lostFocusedRow &&
-          (activeElement === null || activeElement === root.ownerDocument.body))
+        (lostFocusedRow && (documentFocus === null || documentFocus === body))
       ) {
         if (tabStopId === undefined) {
           root.focus({ preventScroll: true });
@@ -376,9 +378,9 @@ const Tree = React.forwardRef<HTMLUListElement, TreeProps>(
       <ul
         {...props}
         ref={rootRef}
-        role="tree"
-        aria-multiselectable={multiple || undefined}
-        tabIndex={roots.length === 0 ? -1 : undefined}
+        role={empty ? 'group' : 'tree'}
+        aria-multiselectable={(!empty && multiple) || undefined}
+        tabIndex={empty ? -1 : undefined}
         data-slot="tree"
         className={cn('m-0 list-none p-0', className)}
         onBlur={handleTreeBlur}
