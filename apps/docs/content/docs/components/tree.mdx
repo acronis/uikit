@@ -33,6 +33,8 @@ Use `defaultExpandedIds` and `defaultActiveId` for initial state. For controlled
 
 To load children on demand, set `hasChildren: true` on the branch and load the data in response to `onExpandedIdsChange` when its `expanded` flag becomes `true`. Supply the children through `nodes` when the request completes. If only some siblings are rendered, supply `positionInSet` and `setSize` for their positions in the full set.
 
+Pass `aria-busy` while the tree's data is loading. With an empty `nodes` array, the root is a named group outside the tab order. It can temporarily hold focus after the focused row disappears and return focus to a row when data arrives.
+
 ## Checkbox selection
 
 Set `selectionMode="multiple"` and give each checkable node a `checkState` of `true`, `false`, or `'mixed'`. Update your data in `onCheckedChange`. Checking a node is independent of activation and expansion. Derive parent check states and apply any rules for checking descendants in your application.

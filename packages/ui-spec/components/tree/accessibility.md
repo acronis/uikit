@@ -4,6 +4,8 @@ Give the tree a localized accessible name using `aria-labelledby` or `aria-label
 
 A populated tree has one sequential tab stop. On initial entry, prefer the active node in single mode or the first fully checked visible node in multiple mode, then the first visible node. Subsequent Tab entries can use the last visible focused node. Tab and Shift+Tab leave the widget normally. The focus ring identifies the focused row independently of activation or checking.
 
+While no nodes are available, the root is a named group outside the sequential tab order. Set `aria-busy` during loading. The group can temporarily retain focus after the last focused row disappears. Focus returns to a row when items arrive if the group still holds focus.
+
 | Key        | Behavior                                                                           |
 | ---------- | ---------------------------------------------------------------------------------- |
 | Down / Up  | Move to the next / previous visible node without wrapping.                         |

@@ -4,6 +4,24 @@ import { loadSpec } from '../lib/load';
 import { buildStories, getRenderHint } from '../scripts/generate-stories';
 import type { AnatomySpec } from '../types';
 
+it('gives generated TreeItem hover and active snapshots real pointer targets', () => {
+  const { index, api, anatomy } = loadSpec('tree-item');
+  const { body } = buildStories(
+    index.component,
+    api,
+    anatomy,
+    getRenderHint('tree-item')
+  );
+
+  const selector = JSON.stringify('[data-slot="tree-item"]');
+  expect(body).toContain(
+    `export const Hover: Story = {\n  parameters: { pseudo: { hover: true }, snapshot: { hoverSelector: ${selector} } },`
+  );
+  expect(body).toContain(
+    `export const Active: Story = {\n  parameters: { pseudo: { active: true }, snapshot: { pressSelector: ${selector} } },`
+  );
+});
+
 describe('generated StepperItem stories', () => {
   it('uses the current avatar styling in pseudo-state fallback stories', () => {
     const { index, api, anatomy } = loadSpec('stepper-item');

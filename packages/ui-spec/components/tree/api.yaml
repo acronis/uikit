@@ -38,6 +38,9 @@ contract:
     - name: aria-labelledby
       type: string
       description: ID of the visible element that names the tree.
+    - name: aria-busy
+      type: boolean
+      description: Marks the tree or empty group busy while its nodes are loading.
   events:
     - name: onActivate
       payload: '(id: string) => void'
