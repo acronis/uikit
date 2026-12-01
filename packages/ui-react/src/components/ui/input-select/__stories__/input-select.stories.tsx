@@ -211,6 +211,7 @@ export const RolePicker: Story = {
         <InputSelectItem
           value="read-only"
           description="View details about the partner and its customers."
+          render={<div aria-label="Read-only administrator" />}
         >
           Read-only administrator
         </InputSelectItem>

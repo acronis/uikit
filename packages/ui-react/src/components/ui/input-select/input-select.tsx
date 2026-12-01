@@ -436,6 +436,31 @@ export interface InputSelectItemProps extends React.ComponentPropsWithoutRef<
   textValue?: string;
 }
 
+function getDescribedOptionAria(
+  itemAria: React.AriaAttributes,
+  renderAria: React.AriaAttributes | undefined,
+  labelId: string,
+  descriptionId: string
+): React.AriaAttributes {
+  const label = renderAria?.['aria-label'] ?? itemAria['aria-label'];
+  const labelledBy =
+    renderAria?.['aria-labelledby'] ?? itemAria['aria-labelledby'];
+  const descriptions = [
+    renderAria?.['aria-describedby'],
+    itemAria['aria-describedby'],
+    descriptionId,
+  ]
+    .join(' ')
+    .trim()
+    .split(/\s+/);
+
+  return {
+    'aria-labelledby':
+      labelledBy?.trim() || (label?.trim() ? undefined : labelId),
+    'aria-describedby': [...new Set(descriptions)].join(' '),
+  };
+}
+
 const InputSelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   InputSelectItemProps
@@ -448,7 +473,7 @@ const InputSelectItem = React.forwardRef<
     indent,
     textValue,
     hidden,
-    'aria-describedby': describedBy,
+    render,
     ...props
   } = itemProps;
   const multiple = React.useContext(InputSelectModeContext);
@@ -459,6 +484,32 @@ const InputSelectItem = React.forwardRef<
     description !== '' &&
     typeof description !== 'boolean';
   const descriptionId = hasDescription ? `${labelId}-description` : undefined;
+  let itemRender = render;
+  if (descriptionId) {
+    // Base UI merges element props last and delegates callback rendering to the caller.
+    // Set description ARIA after either renderer's own attributes are available.
+    if (typeof render === 'function') {
+      itemRender = (elementProps, state) => {
+        const element = render(elementProps, state);
+        return React.isValidElement<React.AriaAttributes>(element)
+          ? React.cloneElement(
+              element,
+              getDescribedOptionAria(
+                props,
+                element.props,
+                labelId,
+                descriptionId
+              )
+            )
+          : element;
+      };
+    } else if (React.isValidElement<React.AriaAttributes>(render)) {
+      itemRender = React.cloneElement(
+        render,
+        getDescribedOptionAria(props, render.props, labelId, descriptionId)
+      );
+    }
+  }
   const query = filter?.query.trim().toLowerCase() ?? '';
   const label =
     textValue ?? (typeof children === 'string' ? children : undefined);
@@ -478,14 +529,6 @@ const InputSelectItem = React.forwardRef<
     <SelectPrimitive.Item
       ref={ref}
       hidden={hidden ?? autoHidden}
-      aria-labelledby={
-        hasDescription && props['aria-label'] == null ? labelId : undefined
-      }
-      aria-describedby={
-        descriptionId
-          ? [describedBy, descriptionId].filter(Boolean).join(' ')
-          : describedBy
-      }
       className={cn(
         'group/item relative flex cursor-default items-center gap-[var(--ui-input-select-dropdown-item-global-container-gap)] px-[var(--ui-input-select-dropdown-item-global-container-padding-x)] py-[var(--ui-input-select-dropdown-item-global-container-padding-y)] leading-6 text-[var(--ui-input-select-dropdown-item-global-label-color)] outline-none select-none',
         hasDescription && 'items-start',
@@ -498,6 +541,10 @@ const InputSelectItem = React.forwardRef<
         className
       )}
       {...props}
+      {...(descriptionId && !render
+        ? getDescribedOptionAria(props, undefined, labelId, descriptionId)
+        : undefined)}
+      render={itemRender}
     >
       {multiple && (
         <span
