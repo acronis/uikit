@@ -153,9 +153,7 @@ function ReplacingTree() {
 
 export const FocusRecovery: Story = {
   render: () => <ReplacingTree />,
-  tags: ['!autodocs'],
   parameters: {
-    snapshot: { skip: true },
     docs: {
       source: {
         code: `import { Tree } from '@acronis-platform/ui-react';
@@ -181,14 +179,25 @@ export const FocusRecovery: Story = {
 };
 
 export const EmptyAndLoading: Story = {
-  tags: ['!autodocs'],
   parameters: {
-    snapshot: { skip: true },
-    docs: { source: { type: 'dynamic', excludeDecorators: true } },
+    docs: {
+      source: {
+        code: `import { Tree } from '@acronis-platform/ui-react';
+
+<>
+  <p>No workloads</p>
+  <Tree aria-label="Empty workloads" nodes={[]} />
+  <p>Loading workloads…</p>
+  <Tree aria-label="Loading workloads" aria-busy nodes={[]} />
+</>`,
+      },
+    },
   },
   render: () => (
     <>
+      <p>No workloads</p>
       <Tree aria-label="Empty workloads" nodes={[]} />
+      <p>Loading workloads…</p>
       <Tree aria-label="Loading workloads" aria-busy nodes={[]} />
     </>
   ),
@@ -210,12 +219,38 @@ function ShadowReplacingTree() {
 
   React.useEffect(() => {
     const host = hostRef.current;
-    if (host) setShadow(host.shadowRoot ?? host.attachShadow({ mode: 'open' }));
+    if (!host) return;
+
+    let root = host.shadowRoot;
+    if (!root) {
+      root = host.attachShadow({ mode: 'open' });
+      // The preview's theme and Tree styles need to cross the shadow boundary.
+      const sheet = new CSSStyleSheet();
+      const cssText = [...host.ownerDocument.styleSheets]
+        .map((styleSheet) => {
+          try {
+            return [...styleSheet.cssRules]
+              .map((rule) => rule.cssText)
+              .join('\n');
+          } catch {
+            return '';
+          }
+        })
+        .join('\n');
+      sheet.replaceSync(cssText);
+      root.adoptedStyleSheets = [sheet];
+    }
+    setShadow(root);
   }, []);
 
   return (
     <>
-      <div ref={hostRef} data-testid="tree-shadow-host" />
+      <div
+        ref={hostRef}
+        className="w-72"
+        data-shadow-host
+        data-testid="tree-shadow-host"
+      />
       {shadow &&
         createPortal(
           <Tree
@@ -230,8 +265,19 @@ function ShadowReplacingTree() {
 }
 
 export const ShadowFocusRecovery: Story = {
-  tags: ['!autodocs'],
-  parameters: { snapshot: { skip: true }, docs: { codePanel: false } },
+  parameters: {
+    docs: {
+      source: {
+        code: `import { createPortal } from 'react-dom';
+import { Tree } from '@acronis-platform/ui-react';
+
+createPortal(
+  <Tree aria-label="Workloads" nodes={nodes} onActivate={handleActivate} />,
+  shadowRoot,
+);`,
+      },
+    },
+  },
   render: () => <ShadowReplacingTree />,
   play: async ({ canvasElement }) => {
     const host = within(canvasElement).getByTestId('tree-shadow-host');
