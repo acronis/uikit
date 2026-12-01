@@ -635,11 +635,12 @@ const InputSelectItem = React.forwardRef<
     </SelectPrimitive.Item>
   );
 
-  if (plainLabel === undefined) return item;
-
+  // Keep the option mounted when its label changes between plain text and markup.
   return (
     <Tooltip
-      disabled={props.disabled || (hidden ?? autoHidden)}
+      disabled={
+        plainLabel === undefined || props.disabled || (hidden ?? autoHidden)
+      }
       open={tooltipOpen}
       onOpenChange={(open, details) => {
         // The listbox still owns Escape while an option's tooltip is open.
@@ -659,14 +660,16 @@ const InputSelectItem = React.forwardRef<
       }}
     >
       <TooltipTrigger render={item} />
-      <TooltipContent
-        aria-hidden
-        anchor={labelRef}
-        portalContainer={portalContainer}
-        side={tooltipSide}
-      >
-        {plainLabel}
-      </TooltipContent>
+      {plainLabel !== undefined && (
+        <TooltipContent
+          aria-hidden
+          anchor={labelRef}
+          portalContainer={portalContainer}
+          side={tooltipSide}
+        >
+          {plainLabel}
+        </TooltipContent>
+      )}
     </Tooltip>
   );
 });

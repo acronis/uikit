@@ -300,6 +300,33 @@ describe('InputSelect', () => {
     }
   });
 
+  it('retains option focus when the label switches between text and markup', async () => {
+    const user = userEvent.setup();
+    const label = 'Managed';
+    const options = (children: React.ReactNode) => (
+      <InputSelect items={{ managed: label }}>
+        <InputSelectTrigger aria-label="Mode" />
+        <InputSelectContent>
+          <InputSelectItem value="managed">{children}</InputSelectItem>
+        </InputSelectContent>
+      </InputSelect>
+    );
+    const { rerender } = render(options(label));
+
+    await user.tab();
+    await user.keyboard('{ArrowDown}');
+    const option = await screen.findByRole('option', { name: label });
+    await waitFor(() => expect(option).toHaveFocus());
+
+    rerender(options(<strong>{label}</strong>));
+    expect(screen.getByRole('option', { name: label })).toBe(option);
+    expect(option).toHaveFocus();
+
+    rerender(options(label));
+    expect(screen.getByRole('option', { name: label })).toBe(option);
+    expect(option).toHaveFocus();
+  });
+
   it('displays the mapped label after selecting an option with a custom description', async () => {
     const onValueChange = vi.fn();
     render(
