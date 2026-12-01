@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useDirection } from '@base-ui/react/direction-provider';
 import { Select as SelectPrimitive } from '@base-ui/react/select';
 import {
   CheckIcon,
@@ -16,6 +17,7 @@ import {
   usePortalContainer,
   usePortalContainerPositionMethod,
 } from '@/lib/portal-container';
+import { TruncateText } from '../truncate-text';
 
 // The next-gen select, themed by the dedicated `--ui-input-select-*` tier (global /
 // normal / error / dropdown). It composes Base UI `Select` and adds the field
@@ -29,6 +31,8 @@ import {
 // keep the row background and show a leading checkbox.
 
 const InputSelectModeContext = React.createContext(false);
+const InputSelectPortalContext =
+  React.createContext<SelectPrimitive.Portal.Props['container']>(undefined);
 
 interface InputSelectFilterContextValue {
   /** Current in-dropdown search query. */
@@ -276,12 +280,11 @@ const InputSelectContent = React.forwardRef<
         <SelectPrimitive.Popup
           ref={ref}
           className={cn(
-            'max-h-[var(--available-height)] min-w-[var(--anchor-width)] overflow-y-auto py-[var(--ui-input-select-dropdown-container-padding-y)] text-sm outline-none',
+            'w-[var(--anchor-width)] max-w-[var(--available-width)] max-h-[var(--available-height)] overflow-y-auto py-[var(--ui-input-select-dropdown-container-padding-y)] text-sm outline-none',
             // Keep the border/radius/background token references and the animation
             // classes below in sync with PopoverContent's container in popover.tsx —
-            // but deliberately NOT its sizing (`min-w`/`max-w`) or `text-foreground`:
-            // the dropdown keeps its own `--anchor-width`/`--available-height` sizing
-            // and default text color whether or not `isPopoverStyled` is set.
+            // Both styles share the select's anchor width, available space,
+            // and default text color.
             isPopoverStyled
               ? [
                   'rounded-[var(--ui-popover-container-border-radius)] border-[length:var(--ui-popover-container-border-width)] border-solid border-[var(--ui-popover-container-border-color)] bg-[var(--ui-popover-container-color)]',
@@ -294,7 +297,9 @@ const InputSelectContent = React.forwardRef<
           )}
           {...props}
         >
-          {children}
+          <InputSelectPortalContext.Provider value={resolvedContainer}>
+            {children}
+          </InputSelectPortalContext.Provider>
         </SelectPrimitive.Popup>
       </SelectPrimitive.Positioner>
     </SelectPrimitive.Portal>
@@ -479,6 +484,8 @@ const InputSelectItem = React.forwardRef<
   } = itemProps;
   const multiple = React.useContext(InputSelectModeContext);
   const filter = React.useContext(InputSelectFilterContext);
+  const portalContainer = React.useContext(InputSelectPortalContext);
+  const tooltipSide = useDirection() === 'rtl' ? 'left' : 'right';
   const labelId = React.useId();
   const hasDescription =
     description != null &&
@@ -512,8 +519,8 @@ const InputSelectItem = React.forwardRef<
     }
   }
   const query = filter?.query.trim().toLowerCase() ?? '';
-  const label =
-    textValue ?? (typeof children === 'string' ? children : undefined);
+  const plainLabel = typeof children === 'string' ? children : undefined;
+  const label = textValue ?? plainLabel;
   const autoHidden =
     query.length > 0 &&
     label !== undefined &&
@@ -521,9 +528,18 @@ const InputSelectItem = React.forwardRef<
   const itemText = (
     <SelectPrimitive.ItemText
       id={hasDescription ? labelId : undefined}
-      className={hasDescription ? 'truncate' : 'min-w-0 flex-1 truncate'}
+      className={cn(
+        !hasDescription && 'min-w-0 flex-1',
+        plainLabel === undefined && 'truncate'
+      )}
     >
-      {children}
+      {plainLabel === undefined ? (
+        children
+      ) : (
+        <TruncateText portalContainer={portalContainer} side={tooltipSide}>
+          {plainLabel}
+        </TruncateText>
+      )}
     </SelectPrimitive.ItemText>
   );
   return (
@@ -580,7 +596,7 @@ const InputSelectItem = React.forwardRef<
           {itemText}
           <div
             id={descriptionId}
-            className="text-sm leading-6 break-words whitespace-normal text-muted-foreground"
+            className="text-sm leading-6 wrap-anywhere whitespace-normal text-muted-foreground"
           >
             {description}
           </div>

@@ -181,6 +181,32 @@ alignment axis (perpendicular to `side`) without changing `align`.
 `portalContainer` scopes the portal, which matters when the field renders
 inside a shadow root — see [Shadow DOM Integration](/shadow-dom).
 
+### Popup width and long options
+
+The popup matches the trigger width by default, or the `anchor` width if one
+is provided. Base UI caps it to the available horizontal space. To make a
+picker wider, pass a width class such as `className="w-80"` to
+`InputSelectContent`. The same cap applies to that width.
+
+Long plain labels stay on one line and display an ellipsis. Hovering a clipped
+label shows its full text in a tooltip, and assistive technology can still read
+the full option name. The `description` prop wraps within the row, including
+long identifiers without spaces. Set `items={{ essential: 'Essential controls' }}`
+on the root to show the display label in the trigger after selection.
+
+```tsx
+<InputSelectContent>
+  <InputSelectItem
+    value="essential"
+    description="Covers baseline compliance requirements for managed devices."
+  >
+    Essential controls
+  </InputSelectItem>
+</InputSelectContent>
+```
+
+### External anchor
+
 `anchor` points the popup at a different element than the trigger. The popup
 normally tracks `InputSelectTrigger`, which is what you want for a form field.
 When the control the user actually clicks is somewhere else — an external
@@ -250,7 +276,12 @@ function TenantPicker() {
             <InputSelectValue placeholder="Select a tenant" />
           </InputSelectTrigger>
         </InputSelectField>
-        <InputSelectContent ref={popupRef} anchor={buttonRef} isPopoverStyled>
+        <InputSelectContent
+          ref={popupRef}
+          anchor={buttonRef}
+          className="w-max"
+          isPopoverStyled
+        >
           {/* …items… */}
         </InputSelectContent>
       </InputSelect>
@@ -344,7 +375,7 @@ close never happens, so focus shouldn't move.
 default dropdown chrome: the `--ui-popover-container-*` fill / border / radius,
 and a fade-zoom-slide animation on open and close. It uses the standard kit
 shadow inside `FilterSearchFilters` and is shadowless on its own. Everything
-inside the popup (search, sections, items, status rows, the anchor-width sizing)
+inside the popup (search, sections, items, status rows, and sizing)
 is unchanged. Use it when the dropdown reads as a floating menu opened from a
 page control rather than as a form field's option list, so it matches the
 surrounding [Popover](/components/popover) surfaces.
@@ -355,12 +386,15 @@ option shows a trailing 16 × 16 px `Check` glyph. In `multiple` mode, each
 option shows a leading checkbox.
 
 `description` renders wrapping secondary text below an option label at 14 px
-with a 24 px line height. The label remains the selected value, accessible
+with a 24 px line height. The label remains the display text, accessible
 name, and default search text. The secondary text is announced as the option's
 accessible description.
 
 ```tsx
-<InputSelectItem value="viewer" description="Can view reports and account details.">
+<InputSelectItem
+  value="viewer"
+  description="Can view reports and account details."
+>
   Viewer
 </InputSelectItem>
 ```

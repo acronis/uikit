@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
-import { userEvent, within } from 'storybook/test';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   BriefcaseIcon,
   BuildingIcon,
@@ -9,6 +9,7 @@ import {
 } from '@acronis-platform/icons-react/stroke-mono';
 
 import { Button } from '../../button/button';
+import { TooltipProvider } from '../../tooltip';
 import {
   InputSelect,
   InputSelectContent,
@@ -195,6 +196,7 @@ export const Open: Story = {
 };
 
 export const RolePicker: Story = {
+  parameters: { docs: { source: { type: 'dynamic', excludeDecorators: true } } },
   args: { defaultOpen: true, defaultValue: 'read-only' },
   render: (args) => (
     <InputSelect
@@ -207,7 +209,7 @@ export const RolePicker: Story = {
           <InputSelectValue placeholder="Select a role" />
         </InputSelectTrigger>
       </InputSelectField>
-      <InputSelectContent className="w-[var(--anchor-width)]">
+      <InputSelectContent>
         <InputSelectItem
           value="read-only"
           description="View details about the partner and its customers."
@@ -239,6 +241,130 @@ export const Multiple: Story = {
       <InputSelectContent>{fruits}</InputSelectContent>
     </InputSelect>
   ),
+};
+
+const longOptionLabel =
+  'An extended option label that should end with an ellipsis when the dropdown is narrow';
+
+export const LongOptionLabel: Story = {
+  parameters: { docs: { source: { type: 'dynamic', excludeDecorators: true } } },
+  decorators: [
+    (Story) => (
+      <TooltipProvider delay={0}>
+        <Story />
+      </TooltipProvider>
+    ),
+  ],
+  render: () => (
+    <InputSelect
+      items={{ managed: longOptionLabel, 'self-service': 'Self-service' }}
+    >
+      <InputSelectField>
+        <InputSelectLabel>Management mode</InputSelectLabel>
+        <InputSelectTrigger>
+          <InputSelectValue placeholder="Select a mode" />
+        </InputSelectTrigger>
+      </InputSelectField>
+      <InputSelectContent>
+        <InputSelectItem value="managed">{longOptionLabel}</InputSelectItem>
+        <InputSelectItem value="self-service">Self-service</InputSelectItem>
+      </InputSelectContent>
+    </InputSelect>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = await within(canvasElement).findByRole('combobox', {
+      name: 'Management mode',
+    });
+    await userEvent.click(trigger);
+
+    const popup = await within(canvasElement.ownerDocument.body).findByRole(
+      'listbox'
+    );
+    const option = within(popup).getByRole('option', { name: longOptionLabel });
+
+    const label = await waitFor(() => {
+      const element = within(option).getByText(longOptionLabel);
+      expect(
+        Math.abs(popup.offsetWidth - trigger.offsetWidth)
+      ).toBeLessThanOrEqual(1);
+      expect(popup.scrollWidth).toBe(popup.clientWidth);
+      expect(element.scrollWidth).toBeGreaterThan(element.clientWidth);
+      expect(getComputedStyle(element).textOverflow).toBe('ellipsis');
+      // TruncateText attaches the tooltip trigger after measuring overflow.
+      expect(element).toHaveAttribute('id');
+      return element;
+    });
+
+    await userEvent.hover(label);
+    await waitFor(() => {
+      const copies = within(canvasElement.ownerDocument.body).getAllByText(
+        longOptionLabel
+      );
+      expect(copies).toHaveLength(2);
+      expect(copies.find((element) => element !== label)).toBeVisible();
+    });
+  },
+};
+
+const longOptionDescription =
+  'Covers essential controls for teams with a long identifier like StandardImplementationGroupOneForSmallTeams.';
+
+export const WrappingOptionDescription: Story = {
+  parameters: { docs: { source: { type: 'dynamic', excludeDecorators: true } } },
+  render: () => (
+    <InputSelect
+      multiple
+      items={{ essential: 'Essential controls', advanced: 'Advanced controls' }}
+    >
+      <InputSelectField>
+        <InputSelectLabel>Compliance standards</InputSelectLabel>
+        <InputSelectTrigger>
+          <InputSelectValue placeholder="Select standards" />
+        </InputSelectTrigger>
+      </InputSelectField>
+      <InputSelectContent>
+        <InputSelectSearch
+          aria-label="Search standards"
+          placeholder="Search standards"
+        />
+        <InputSelectItem value="essential" description={longOptionDescription}>
+          Essential controls
+        </InputSelectItem>
+        <InputSelectItem value="advanced">Advanced controls</InputSelectItem>
+      </InputSelectContent>
+    </InputSelect>
+  ),
+  play: async ({ canvasElement }) => {
+    const trigger = await within(canvasElement).findByRole('combobox', {
+      name: 'Compliance standards',
+    });
+    await userEvent.click(trigger);
+
+    const popup = await within(canvasElement.ownerDocument.body).findByRole(
+      'listbox'
+    );
+    const description = within(popup).getByText(longOptionDescription);
+
+    await waitFor(() => {
+      expect(
+        Math.abs(popup.offsetWidth - trigger.offsetWidth)
+      ).toBeLessThanOrEqual(1);
+      expect(popup.scrollWidth).toBe(popup.clientWidth);
+      expect(popup).toHaveAttribute('data-side', 'bottom');
+      expect(description.scrollWidth).toBe(description.clientWidth);
+      expect(description.offsetHeight).toBeGreaterThan(
+        Number.parseFloat(getComputedStyle(description).lineHeight)
+      );
+    });
+
+    const option = within(popup).getByRole('option', {
+      name: 'Essential controls',
+    });
+    expect(option).toHaveAccessibleDescription(longOptionDescription);
+    await userEvent.click(option);
+    expect(trigger).toHaveTextContent('Essential controls');
+    expect(option).toHaveAttribute('aria-selected', 'true');
+  },
 };
 
 // The loading / empty / error status rows shown inside the dropdown.
@@ -550,6 +676,7 @@ function ControlledTenantSelector() {
           sideOffset={60}
           anchor={buttonRef}
           collisionAvoidance={{ side: 'none', fallbackAxisSide: 'none' }}
+          className="w-max"
           isPopoverStyled
         >
           <InputSelectSearch aria-label="Search tenants" placeholder="Search…" />
@@ -568,9 +695,17 @@ export const ControlledOffsetWithDirectionPopoverStyled: Story = {
   parameters: { snapshot: { animationDelay: 400 } },
   render: () => <ControlledTenantSelector />,
   play: async ({ canvasElement }) => {
-    await userEvent.click(
-      within(canvasElement).getByRole('button', { name: /select a tenant/i })
+    const anchor = within(canvasElement).getByRole('button', {
+      name: /select a tenant/i,
+    });
+    await userEvent.click(anchor);
+    const popup = await within(canvasElement.ownerDocument.body).findByRole(
+      'listbox'
     );
+
+    await waitFor(() => {
+      expect(popup.offsetWidth).toBeGreaterThan(anchor.offsetWidth);
+    });
   },
 };
 
