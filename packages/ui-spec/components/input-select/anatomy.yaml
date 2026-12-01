@@ -92,7 +92,7 @@ parts:
       A single option (`role="option"`). Single-select rows tint when selected;
       highlighted rows use the hover container color; disabled rows are inert.
       Plain labels ellipsize when too long and show the full text in a tooltip
-      on hover. Custom content can opt into wrapping.
+      on hover or keyboard focus. Custom content can opt into wrapping.
       Accepts an optional leading `icon`, a 1-based `indent` level (reserves
       16/40/64px for tree nesting), and a `textValue` override for the
       accessible/typeahead label when `children` isn't a plain string.

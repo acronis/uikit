@@ -188,10 +188,11 @@ is provided. Base UI caps it to the available horizontal space. To make a
 picker wider, pass a width class such as `className="w-80"` to
 `InputSelectContent`. The same cap applies to that width.
 
-Long plain labels stay on one line and display an ellipsis. Hovering a clipped
-label shows its full text in a tooltip, and assistive technology can still read
-the full option name. The `description` prop wraps within the row, including
-long identifiers without spaces. Set `items={{ essential: 'Essential controls' }}`
+Long plain labels stay on one line and display an ellipsis. Hovering the option
+or moving keyboard focus to it shows the full text in a tooltip. Assistive
+technology can still read the full option name. The `description` prop wraps
+within the row, including long identifiers without spaces. Set
+`items={{ essential: 'Essential controls' }}`
 on the root to show the display label in the trigger after selection.
 
 ```tsx

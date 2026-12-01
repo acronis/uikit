@@ -17,7 +17,7 @@ import {
   usePortalContainer,
   usePortalContainerPositionMethod,
 } from '@/lib/portal-container';
-import { TruncateText } from '../truncate-text';
+import { Tooltip, TooltipContent, TooltipTrigger } from '../tooltip';
 
 // The next-gen select, themed by the dedicated `--ui-input-select-*` tier (global /
 // normal / error / dropdown). It composes Base UI `Select` and adds the field
@@ -485,7 +485,12 @@ const InputSelectItem = React.forwardRef<
   const multiple = React.useContext(InputSelectModeContext);
   const filter = React.useContext(InputSelectFilterContext);
   const portalContainer = React.useContext(InputSelectPortalContext);
-  const tooltipSide = useDirection() === 'rtl' ? 'left' : 'right';
+  const direction = useDirection();
+  const labelRef = React.useRef<HTMLSpanElement>(null);
+  const [tooltipOpen, setTooltipOpen] = React.useState(false);
+  const [tooltipSide, setTooltipSide] = React.useState<'left' | 'right'>(
+    'right'
+  );
   const labelId = React.useId();
   const hasDescription =
     description != null &&
@@ -525,6 +530,19 @@ const InputSelectItem = React.forwardRef<
     query.length > 0 &&
     label !== undefined &&
     !label.toLowerCase().includes(query);
+
+  React.useEffect(() => {
+    const element = labelRef.current;
+    if (!tooltipOpen || !element) return;
+
+    // A wider popup can make the label fit while the tooltip is open.
+    const observer = new ResizeObserver(() => {
+      if (element.scrollWidth <= element.clientWidth + 1) setTooltipOpen(false);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [tooltipOpen, plainLabel]);
+
   const itemText = (
     <SelectPrimitive.ItemText
       id={hasDescription ? labelId : undefined}
@@ -536,13 +554,13 @@ const InputSelectItem = React.forwardRef<
       {plainLabel === undefined ? (
         children
       ) : (
-        <TruncateText portalContainer={portalContainer} side={tooltipSide}>
+        <span ref={labelRef} className="block truncate">
           {plainLabel}
-        </TruncateText>
+        </span>
       )}
     </SelectPrimitive.ItemText>
   );
-  return (
+  const item = (
     <SelectPrimitive.Item
       ref={ref}
       hidden={hidden ?? autoHidden}
@@ -615,6 +633,41 @@ const InputSelectItem = React.forwardRef<
         </SelectPrimitive.ItemIndicator>
       )}
     </SelectPrimitive.Item>
+  );
+
+  if (plainLabel === undefined) return item;
+
+  return (
+    <Tooltip
+      disabled={props.disabled || (hidden ?? autoHidden)}
+      open={tooltipOpen}
+      onOpenChange={(open, details) => {
+        // The listbox still owns Escape while an option's tooltip is open.
+        if (details.reason === 'escape-key') details.allowPropagation();
+        if (open) {
+          const element = labelRef.current;
+          if (!element || element.scrollWidth <= element.clientWidth + 1) {
+            details.cancel();
+            return;
+          }
+          const rtl =
+            direction === 'rtl' ||
+            getComputedStyle(element).direction === 'rtl';
+          setTooltipSide(rtl ? 'left' : 'right');
+        }
+        setTooltipOpen(open);
+      }}
+    >
+      <TooltipTrigger render={item} />
+      <TooltipContent
+        aria-hidden
+        anchor={labelRef}
+        portalContainer={portalContainer}
+        side={tooltipSide}
+      >
+        {plainLabel}
+      </TooltipContent>
+    </Tooltip>
   );
 });
 InputSelectItem.displayName = 'InputSelectItem';

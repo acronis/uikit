@@ -98,8 +98,9 @@ exceeds the available height.
 **Given** an option label that is wider than its row
 **Then** the label stays on one line and displays an ellipsis. Assistive
 technology still has access to the full option name, and the option remains
-selectable. Hovering the truncated label reveals its full text in a tooltip.
-Labels that fit have no tooltip.
+selectable. Hovering the option or moving keyboard focus to it reveals the full
+text in a tooltip. The tooltip opens beside the label toward the inline end when
+space allows. Labels that fit have no tooltip.
 
 **Given** an option with a long `description`
 **Then** its description wraps within the option row, including long unbroken

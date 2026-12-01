@@ -108,7 +108,8 @@ available horizontal space. A picker that needs more room can pass a width to
 `InputSelectContent`, for example `className="w-80"`. Long option descriptions
 wrap inside the popup, including identifiers without spaces.
 Pass the option labels in the root `items` map so the trigger displays them
-after selection. Plain labels that are clipped show their full text on hover.
+after selection. Plain labels that are clipped show their full text when the
+option is hovered or receives keyboard focus.
 
 `InputSelectContent` can set `portalContainer` directly or inherit one from a
 `PortalContainerProvider`. If the target resolves, the popup uses fixed

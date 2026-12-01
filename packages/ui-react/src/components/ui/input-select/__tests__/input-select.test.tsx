@@ -228,6 +228,78 @@ describe('InputSelect', () => {
     expect(trigger).toHaveTextContent(longLabel);
   });
 
+  it('reveals only clipped labels on keyboard focus and preserves Escape and selection', async () => {
+    const longLabel = 'An option label that overflows its available width';
+    const scrollWidth = vi
+      .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+      .mockImplementation(function (this: HTMLElement) {
+        return this.tagName === 'SPAN' && this.textContent === longLabel
+          ? 240
+          : 0;
+      });
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+
+    try {
+      render(
+        <InputSelect
+          items={{ long: longLabel, short: 'Short' }}
+          onValueChange={onValueChange}
+        >
+          <InputSelectTrigger aria-label="Mode" />
+          <InputSelectContent>
+            <InputSelectItem
+              value="long"
+              description="Further details"
+              render={<div id="long-option" />}
+            >
+              {longLabel}
+            </InputSelectItem>
+            <InputSelectItem value="short">Short</InputSelectItem>
+          </InputSelectContent>
+        </InputSelect>
+      );
+
+      const trigger = screen.getByRole('combobox', { name: 'Mode' });
+      await user.tab();
+      await user.keyboard('{ArrowDown}');
+
+      const longOption = await screen.findByRole('option', { name: longLabel });
+      await waitFor(() => {
+        expect(longOption).toHaveFocus();
+        expect(screen.getAllByText(longLabel)).toHaveLength(2);
+      });
+      expect(longOption).toHaveAccessibleDescription('Further details');
+      expect(longOption).toHaveAttribute('id', 'long-option');
+
+      await user.keyboard('{ArrowDown}');
+      await waitFor(() => {
+        expect(screen.getByRole('option', { name: 'Short' })).toHaveFocus();
+        expect(screen.getAllByText(longLabel)).toHaveLength(1);
+        expect(screen.getAllByText('Short')).toHaveLength(1);
+      });
+
+      await user.keyboard('{ArrowUp}');
+      await waitFor(() =>
+        expect(screen.getAllByText(longLabel)).toHaveLength(2)
+      );
+      await user.keyboard('{Escape}');
+      await waitFor(() => {
+        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+        expect(trigger).toHaveFocus();
+      });
+
+      await user.keyboard('{ArrowDown}');
+      await waitFor(() =>
+        expect(screen.getAllByText(longLabel)).toHaveLength(2)
+      );
+      await user.keyboard('{Enter}');
+      expect(onValueChange).toHaveBeenCalledWith('long', expect.anything());
+    } finally {
+      scrollWidth.mockRestore();
+    }
+  });
+
   it('displays the mapped label after selecting an option with a custom description', async () => {
     const onValueChange = vi.fn();
     render(
