@@ -58,6 +58,13 @@ contract:
         Map of value → label for every selectable option, so the value part
         can render a selected option's label while the popup is closed
         without inspecting the rendered items.
+    - name: item-description
+      type: content
+      required: false
+      description: >-
+        On an option (React: `InputSelectItem`'s `description` prop). Secondary
+        content below the label. The label provides the selected value text,
+        search text, and accessible name by default.
     - name: side
       type: "'top' | 'bottom' | 'left' | 'right' | 'inline-start' | 'inline-end'"
       required: false

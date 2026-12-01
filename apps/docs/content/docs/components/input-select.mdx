@@ -350,9 +350,20 @@ page control rather than as a form field's option list, so it matches the
 surrounding [Popover](/components/popover) surfaces.
 
 `InputSelectItem` extends the Base UI `Select.Item` props and adds `icon`,
-`indent`, and `textValue`. In single-select mode, the selected option shows a
-trailing 16 × 16 px `Check` glyph. In `multiple` mode, each option shows a
-leading checkbox.
+`indent`, `textValue`, and `description`. In single-select mode, the selected
+option shows a trailing 16 × 16 px `Check` glyph. In `multiple` mode, each
+option shows a leading checkbox.
+
+`description` renders wrapping secondary text below an option label at 14 px
+with a 24 px line height. The label remains the selected value, accessible
+name, and default search text. The secondary text is announced as the option's
+accessible description.
+
+```tsx
+<InputSelectItem value="viewer" description="Can view reports and account details.">
+  Viewer
+</InputSelectItem>
+```
 
 `InputSelectExpander` is a plain button with `expanded`, `onToggle`, `icon`, and
 `indent`.

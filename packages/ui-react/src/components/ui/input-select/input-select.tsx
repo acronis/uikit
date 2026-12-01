@@ -417,10 +417,13 @@ function nestingWidth(indent: number): number {
   return NESTING_BASE + (indent - 1) * NESTING_STEP;
 }
 
-export interface InputSelectItemProps
-  extends React.ComponentPropsWithoutRef<typeof SelectPrimitive.Item> {
+export interface InputSelectItemProps extends React.ComponentPropsWithoutRef<
+  typeof SelectPrimitive.Item
+> {
   /** Optional leading icon rendered before the label text. Colored by `--ui-input-select-dropdown-item-global-icon-tenant`. */
   icon?: React.ReactNode;
+  /** Optional secondary text rendered below the option label. */
+  description?: React.ReactNode;
   /** 1-based nesting level (0 / omitted = no indent). Levels 1–3 reserve 16 / 40 / 64 px. */
   indent?: number;
   /**
@@ -436,19 +439,56 @@ export interface InputSelectItemProps
 const InputSelectItem = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Item>,
   InputSelectItemProps
->(({ className, children, icon, indent, textValue, hidden, ...props }, ref) => {
+>((itemProps, ref) => {
+  const {
+    className,
+    children,
+    icon,
+    description,
+    indent,
+    textValue,
+    hidden,
+    'aria-describedby': describedBy,
+    ...props
+  } = itemProps;
   const multiple = React.useContext(InputSelectModeContext);
   const filter = React.useContext(InputSelectFilterContext);
+  const labelId = React.useId();
+  const hasDescription =
+    description != null &&
+    description !== '' &&
+    typeof description !== 'boolean';
+  const descriptionId = hasDescription ? `${labelId}-description` : undefined;
   const query = filter?.query.trim().toLowerCase() ?? '';
-  const label = textValue ?? (typeof children === 'string' ? children : undefined);
+  const label =
+    textValue ?? (typeof children === 'string' ? children : undefined);
   const autoHidden =
-    query.length > 0 && label !== undefined && !label.toLowerCase().includes(query);
+    query.length > 0 &&
+    label !== undefined &&
+    !label.toLowerCase().includes(query);
+  const itemText = (
+    <SelectPrimitive.ItemText
+      id={hasDescription ? labelId : undefined}
+      className={hasDescription ? 'truncate' : 'min-w-0 flex-1 truncate'}
+    >
+      {children}
+    </SelectPrimitive.ItemText>
+  );
   return (
     <SelectPrimitive.Item
       ref={ref}
       hidden={hidden ?? autoHidden}
+      aria-labelledby={
+        hasDescription && props['aria-label'] == null ? labelId : undefined
+      }
+      aria-describedby={
+        descriptionId
+          ? [describedBy, descriptionId].filter(Boolean).join(' ')
+          : describedBy
+      }
       className={cn(
         'group/item relative flex cursor-default items-center gap-[var(--ui-input-select-dropdown-item-global-container-gap)] px-[var(--ui-input-select-dropdown-item-global-container-padding-x)] py-[var(--ui-input-select-dropdown-item-global-container-padding-y)] leading-6 text-[var(--ui-input-select-dropdown-item-global-label-color)] outline-none select-none',
+        hasDescription && 'items-start',
         'bg-[var(--ui-input-select-dropdown-item-unselected-container-color-idle)] data-[highlighted]:bg-[var(--ui-input-select-dropdown-item-unselected-container-color-hover)]',
         // Single-select rows tint when selected; multiple-select rows keep the
         // unselected background (the leading checkbox carries the state).
@@ -462,7 +502,10 @@ const InputSelectItem = React.forwardRef<
       {multiple && (
         <span
           aria-hidden="true"
-          className="flex size-[var(--ui-checkbox-global-box-size)] shrink-0 items-center justify-center rounded-[var(--ui-checkbox-global-box-border-radius)] border-[length:var(--ui-checkbox-global-box-border-width)] border-[var(--ui-checkbox-unchecked-box-border-color-idle)] bg-[var(--ui-checkbox-unchecked-box-color-idle)] text-transparent group-data-[selected]/item:border-[var(--ui-checkbox-checked-box-border-color-idle)] group-data-[selected]/item:bg-[var(--ui-checkbox-checked-box-color-idle)] group-data-[selected]/item:text-[var(--ui-checkbox-checked-icon-color-idle)]"
+          className={cn(
+            'flex size-[var(--ui-checkbox-global-box-size)] shrink-0 items-center justify-center rounded-[var(--ui-checkbox-global-box-border-radius)] border-[length:var(--ui-checkbox-global-box-border-width)] border-[var(--ui-checkbox-unchecked-box-border-color-idle)] bg-[var(--ui-checkbox-unchecked-box-color-idle)] text-transparent group-data-[selected]/item:border-[var(--ui-checkbox-checked-box-border-color-idle)] group-data-[selected]/item:bg-[var(--ui-checkbox-checked-box-color-idle)] group-data-[selected]/item:text-[var(--ui-checkbox-checked-icon-color-idle)]',
+            hasDescription && 'mt-[var(--ui-checkbox-global-box-margin-y)]'
+          )}
         >
           <CheckSmallIcon size={16} />
         </span>
@@ -475,15 +518,35 @@ const InputSelectItem = React.forwardRef<
         />
       )}
       {icon && (
-        <span className="flex shrink-0 items-center text-[var(--ui-input-select-dropdown-item-global-icon-tenant)]">
+        <span
+          className={cn(
+            'flex shrink-0 items-center text-[var(--ui-input-select-dropdown-item-global-icon-tenant)]',
+            hasDescription && 'min-h-6'
+          )}
+        >
           {icon}
         </span>
       )}
-      <SelectPrimitive.ItemText className="min-w-0 flex-1 truncate">
-        {children}
-      </SelectPrimitive.ItemText>
+      {hasDescription ? (
+        <div className="min-w-0 flex-1">
+          {itemText}
+          <div
+            id={descriptionId}
+            className="text-sm leading-6 break-words whitespace-normal text-muted-foreground"
+          >
+            {description}
+          </div>
+        </div>
+      ) : (
+        itemText
+      )}
       {!multiple && (
-        <SelectPrimitive.ItemIndicator className="flex shrink-0 items-center text-[var(--ui-input-select-dropdown-item-global-icon-checked)]">
+        <SelectPrimitive.ItemIndicator
+          className={cn(
+            'flex shrink-0 items-center text-[var(--ui-input-select-dropdown-item-global-icon-checked)]',
+            hasDescription && 'min-h-6'
+          )}
+        >
           <CheckIcon size={16} />
         </SelectPrimitive.ItemIndicator>
       )}

@@ -31,6 +31,12 @@ label, and the popup closes. Whenever the popup is open with a selected value,
 only the selected row tints for selection and shows the trailing 16 × 16 px
 full `Check` glyph.
 
+**Given** an option description
+**When** the option is displayed in the open popup
+**Then** the description wraps below its label in secondary text, and the
+selection indicator aligns with the label's line. The selected value and the
+default search and typeahead continue to use the option label.
+
 ## Multiple selection
 
 **Given** `multiple`

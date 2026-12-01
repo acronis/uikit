@@ -14,6 +14,7 @@ schematic: |
             | [search]                    |   search: in-dropdown search row (drives item filtering)
             | section-label               |   section + section-label (group)
             |   item            indicator |   item (option) + indicator (check / checkbox)
+            |   item-description          |   optional secondary text
             |   item            indicator |
             | > expander                  |   expander: tree expand/collapse toggle (non-selectable)
             | status (loading/empty/error)|   status: shown instead of items
@@ -93,6 +94,13 @@ parts:
       16/40/64px for tree nesting), and a `textValue` override for the
       accessible/typeahead label when `children` isn't a plain string.
     element: div
+  - id: item-description
+    description: >-
+      Optional secondary content that wraps underneath the option label. Uses
+      the standard 14 px text and 24 px line height. Selection indicators
+      align with the label's line when a description is present.
+    element: div
+    optional: true
   - id: expander
     description: >-
       A non-selectable row that toggles an `aria-expanded` state for a tree
