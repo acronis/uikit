@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { createPortal } from 'react-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import type { Brand, ColorMode } from '../../../../../.storybook/globals';
 import { Tree, type TreeNode } from '../tree';
 import { nodes } from './tree-fixtures';
 
@@ -135,6 +136,16 @@ export const CheckboxSelection: Story = {
   },
 };
 
+const focusRecoverySetup = `// Inside your component:
+const [nodes, setNodes] = useState([
+  { id: 'cloud', label: 'Cloud' },
+  { id: 'local', label: 'Local' },
+]);
+
+const handleActivate = () => {
+  setNodes([{ id: 'new', label: 'New source' }]);
+};`;
+
 function ReplacingTree() {
   const [currentNodes, setNodes] = React.useState(nodes);
 
@@ -156,9 +167,17 @@ export const FocusRecovery: Story = {
   parameters: {
     docs: {
       source: {
-        code: `import { Tree } from '@acronis-platform/ui-react';
+        code: `import { useState } from 'react';
+import { Tree } from '@acronis-platform/ui-react';
 
-<Tree aria-label="Workloads" nodes={nodes} onActivate={handleActivate} />`,
+${focusRecoverySetup}
+
+return (
+  <>
+    <Tree aria-label="Workloads" nodes={nodes} onActivate={handleActivate} />
+    <button type="button">After tree</button>
+  </>
+);`,
       },
     },
   },
@@ -212,36 +231,39 @@ export const EmptyAndLoading: Story = {
   },
 };
 
-function ShadowReplacingTree() {
+function ShadowReplacingTree({
+  brand,
+  colorMode,
+}: {
+  brand: Brand;
+  colorMode: ColorMode;
+}) {
   const hostRef = React.useRef<HTMLDivElement>(null);
   const [shadow, setShadow] = React.useState<ShadowRoot | null>(null);
   const [currentNodes, setNodes] = React.useState(nodes);
 
-  React.useEffect(() => {
+  React.useLayoutEffect(() => {
     const host = hostRef.current;
     if (!host) return;
 
-    let root = host.shadowRoot;
-    if (!root) {
-      root = host.attachShadow({ mode: 'open' });
-      // The preview's theme and Tree styles need to cross the shadow boundary.
-      const sheet = new CSSStyleSheet();
-      const cssText = [...host.ownerDocument.styleSheets]
-        .map((styleSheet) => {
-          try {
-            return [...styleSheet.cssRules]
-              .map((rule) => rule.cssText)
-              .join('\n');
-          } catch {
-            return '';
-          }
-        })
-        .join('\n');
-      sheet.replaceSync(cssText);
-      root.adoptedStyleSheets = [sheet];
-    }
+    const root = host.shadowRoot ?? host.attachShadow({ mode: 'open' });
+    // The preview decorator updates the document's brand CSS before rendering.
+    const sheet = new CSSStyleSheet();
+    const cssText = [...host.ownerDocument.styleSheets]
+      .map((styleSheet) => {
+        try {
+          return [...styleSheet.cssRules]
+            .map((rule) => rule.cssText)
+            .join('\n');
+        } catch {
+          return '';
+        }
+      })
+      .join('\n');
+    sheet.replaceSync(cssText);
+    root.adoptedStyleSheets = [sheet];
     setShadow(root);
-  }, []);
+  }, [brand]);
 
   return (
     <>
@@ -249,6 +271,7 @@ function ShadowReplacingTree() {
         ref={hostRef}
         className="w-72"
         data-shadow-host
+        data-theme={colorMode}
         data-testid="tree-shadow-host"
       />
       {shadow &&
@@ -268,19 +291,32 @@ export const ShadowFocusRecovery: Story = {
   parameters: {
     docs: {
       source: {
-        code: `import { createPortal } from 'react-dom';
+        code: `import { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Tree } from '@acronis-platform/ui-react';
 
-createPortal(
+${focusRecoverySetup}
+
+// Use a ShadowRoot with the UI Kit styles loaded.
+return createPortal(
   <Tree aria-label="Workloads" nodes={nodes} onActivate={handleActivate} />,
   shadowRoot,
 );`,
       },
     },
   },
-  render: () => <ShadowReplacingTree />,
-  play: async ({ canvasElement }) => {
+  render: (_args, { globals }) => (
+    <ShadowReplacingTree
+      brand={(globals.brand as Brand | undefined) ?? 'default'}
+      colorMode={globals.colorMode === 'dark' ? 'dark' : 'light'}
+    />
+  ),
+  play: async ({ canvasElement, globals }) => {
     const host = within(canvasElement).getByTestId('tree-shadow-host');
+    await expect(host).toHaveAttribute(
+      'data-theme',
+      globals.colorMode === 'dark' ? 'dark' : 'light'
+    );
     await waitFor(() => {
       expect(
         host.shadowRoot?.querySelector('[aria-label="Cloud"]')
