@@ -109,35 +109,7 @@ adapters:
     status: implemented
     import: "import { TreeItem } from '@acronis-platform/ui-react'"
     example: |
-      <ul role="tree" aria-label="Workloads">
-        <li role="treeitem" aria-expanded={open}>
-          <TreeItem
-            expanded={open}
-            hasIcon
-            icon={<FolderIcon size={16} />}
-            title="All workloads"
-            onClick={() => setOpen((v) => !v)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setOpen((v) => !v);
-              }
-            }}
-          >
-            <Tag variant="info">24</Tag>
-          </TreeItem>
-          <ul role="group" className="ps-4">
-            <li role="treeitem" aria-selected>
-              <TreeItem
-                isExpandable={false}
-                hasIcon
-                selected
-                title="Cloud applications"
-              />
-            </li>
-          </ul>
-        </li>
-      </ul>
+      <TreeItem title="Cloud applications" hasIcon isExpandable={false} />
 
   vue:
     component: AvTreeItem

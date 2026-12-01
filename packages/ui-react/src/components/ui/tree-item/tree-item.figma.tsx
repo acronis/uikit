@@ -7,11 +7,8 @@
 // (idle / hover / active / focus).
 //
 // `variant=selected` maps to the `selected` prop. `state` is deliberately NOT
-// mapped: `idle`/`hover`/`focus` are pointer/keyboard looks with no prop
-// equivalent, and the `active` swatch renders the same background as
-// `variant=selected` (its generated reference code applies the selected
-// background class), so it previews a selected row rather than a mousedown —
-// there is nothing extra to express in code.
+// mapped: idle, hover, pressed, and keyboard focus are CSS-driven. The selected
+// variant uses the active fill throughout pointer interactions.
 //
 // `expanded` also has no Figma property (the node draws no distinct expanded
 // variant — see tree-item.tsx), but unlike `state` it's a prop a consumer must

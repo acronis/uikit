@@ -35,10 +35,11 @@ describe('TreeItem', () => {
       'min-w-32',
       'items-center',
       'gap-2',
-      'px-2',
+      'ps-4',
+      'pe-2',
       'py-2',
-      'rounded-sm',
-      'hover:bg-[var(--ui-background-surface-hover)]'
+      'hover:bg-[var(--ui-background-surface-hover)]',
+      'active:bg-[var(--ui-background-surface-active)]'
     );
   });
 
@@ -46,8 +47,10 @@ describe('TreeItem', () => {
     const { container } = render(<TreeItem />);
     expect(container.firstElementChild).toHaveClass(
       'focus-visible:outline-none',
-      'focus-visible:ring-[3px]',
-      'focus-visible:ring-[var(--ui-focus-primary)]'
+      '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:rounded-[2px]',
+      '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:ring-[3px]',
+      '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:ring-[var(--ui-focus-primary)]',
+      '[&:is(:focus-visible,[data-slot=tree-node]:focus-visible>*)]:ring-inset'
     );
   });
 
@@ -179,6 +182,9 @@ describe('TreeItem', () => {
     const { container } = render(<TreeItem selected />);
     expect(container.firstElementChild).toHaveClass(
       'bg-[var(--ui-background-surface-active)]'
+    );
+    expect(container.firstElementChild).not.toHaveClass(
+      'hover:bg-[var(--ui-background-surface-hover)]'
     );
     expect(container.firstElementChild).toHaveAttribute(
       'data-selected',

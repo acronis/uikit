@@ -1,0 +1,59 @@
+spec_version: '1.0'
+component: Tree
+schematic: |
+  tree (named list)
+    node (focus and selection semantics)
+      row (TreeItem with label, chevron and optional checkbox)
+      group (indented child list of an expanded branch)
+        node …
+root:
+  element: ul
+  role: tree
+  description: Named list that contains the root nodes and manages keyboard navigation.
+parts:
+  - id: node
+    element: li
+    role: treeitem
+    description: Owns the visual row, its optional child group, and the node's ARIA states and tab stop.
+  - id: row
+    element: div
+    description: TreeItem supplies the chevron, title, optional icon, checkbox and trailing content.
+  - id: group
+    element: ul
+    role: group
+    description: Indents the visible children of its owning node.
+    optional: true
+    visible_when: The branch is expanded and has loaded children.
+states:
+  - id: expanded
+    kind: internal
+    trigger: The node ID is in the expanded set.
+    affects: [node, row, group]
+  - id: active
+    kind: internal
+    trigger: The node ID matches the active ID.
+    affects: [node, row]
+  - id: focus-visible
+    kind: pseudo
+    pseudo: ':focus-visible'
+    trigger: The treeitem receives keyboard focus.
+    affects: [row]
+internal_state:
+  - id: expanded-ids
+    type: readonly string[]
+    description: IDs of expanded branches.
+    controllable_via: [expandedIds]
+    controlled_default: defaultExpandedIds
+    emits: onExpandedIdsChange
+    changed_by: Branch row click or Left and Right Arrow.
+  - id: active-id
+    type: string | null
+    description: ID of the activated node.
+    controllable_via: [activeId]
+    controlled_default: defaultActiveId
+    emits: onActivate
+    changed_by: Row click, Enter, or Space in single selection mode.
+  - id: focus
+    type: tree node ID path
+    changed_by: Focus entering or moving within the tree.
+    description: Determines the roving tab stop independently of activation and check state.

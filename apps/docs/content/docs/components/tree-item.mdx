@@ -20,11 +20,8 @@ by its own boolean, mirroring the Figma component's properties —
 `isExpandable` (on by default), `hasCheckbox`, `hasIcon`, `hasExtras` (on by
 default). A separate `expanded` boolean rotates the chevron to point down.
 
-It is deliberately **one row and nothing more**. It renders no nested list, owns
-no expand state, and selects nothing: you compose the rows, indent them, hold the
-open/selected state, and supply the ARIA tree semantics. That is the same
-boundary [`Breadcrumb`](/components/breadcrumb) draws — it ships the trail's
-primitives without owning the trail.
+Use [`Tree`](/components/tree) to compose rows into a hierarchy with expansion,
+selection, and keyboard navigation.
 
 <Callout type="warn">
   `isExpandable` and `expanded` are **artwork, not behavior**. The first draws
@@ -39,19 +36,16 @@ primitives without owning the trail.
 
 <Callout type="warn">
   `selected` is a **look you drive**. The row never selects itself on click; it
-  only reflects the flag and exposes `data-selected`. Figma's `state=active`
-  swatch paints the same highlighted fill, which is why `active` maps to this
-  prop rather than to CSS `:active`.
+  only reflects the flag and exposes `data-selected`. The selected fill persists
+  on hover. Pressing a row or focusing it with the keyboard uses the same fill.
+  Keyboard focus adds an inset focus ring.
 </Callout>
 
-The row is polymorphic via Base UI's `useRender` (the `render` prop), and that is
-how you give it real tree semantics. No `role="treeitem"` and no `tabIndex` are
-forced: a row is only a valid tree item inside a `role="tree"` owner, and the
-role without `aria-expanded` / `aria-level` / `aria-selected` and a roving
-tabindex would make the tree _invalid_ rather than accessible. The checkbox is
-never unnamed — its `aria-label` defaults to `title`, and `checkboxProps` is
-forwarded verbatim so you control `checked` / `onCheckedChange` exactly as on a
-standalone `Checkbox`.
+The row defaults to a plain `div` and is polymorphic through the Base UI
+`render` prop. When used in `Tree`, the container supplies the treeitem role
+and roving tab stop. On a standalone row, the checkbox's `aria-label` defaults to
+`title`. Use `checkboxProps` to configure the checkbox as you would a standalone
+`Checkbox`.
 
 <Callout>
   `@acronis-platform/tokens-pd` ships no `Tree` component tier — the Figma
@@ -70,55 +64,7 @@ standalone `Checkbox`.
   <TreeItemDemo />
 </DemoReact>
 
-A real tree — the roles, indentation, expand state, and selection are all yours:
-
-```tsx
-const [open, setOpen] = useState(true);
-const [selected, setSelected] = useState('cloud');
-
-<ul role="tree" aria-label="Workloads">
-  <li role="treeitem" aria-expanded={open} aria-level={1}>
-    <TreeItem
-      expanded={open}
-      hasIcon
-      icon={<FolderIcon size={16} />}
-      title="All workloads"
-      tabIndex={0}
-      onClick={() => setOpen((value) => !value)}
-      onKeyDown={(event) => {
-        if (event.key === 'Enter' || event.key === ' ') {
-          event.preventDefault();
-          setOpen((value) => !value);
-        }
-      }}
-    >
-      <Tag variant="info">24</Tag>
-    </TreeItem>
-
-    {open && (
-      <ul role="group" className="ps-4">
-        <li role="treeitem" aria-level={2} aria-selected={selected === 'cloud'}>
-          <TreeItem
-            isExpandable={false}
-            hasIcon
-            icon={<FolderIcon size={16} />}
-            title="Cloud applications"
-            selected={selected === 'cloud'}
-            tabIndex={-1}
-            onClick={() => setSelected('cloud')}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setSelected('cloud');
-              }
-            }}
-          />
-        </li>
-      </ul>
-    )}
-  </li>
-</ul>;
-```
+For a complete tree, see the [Tree examples](/components/tree).
 
 A multi-select row — the checkbox is controlled through `checkboxProps`:
 

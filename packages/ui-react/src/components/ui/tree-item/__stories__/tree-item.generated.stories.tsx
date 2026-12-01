@@ -11,6 +11,9 @@ import { TreeItem } from '../tree-item';
 const meta = {
   title: 'UI/TreeItem/All States (generated)',
   component: TreeItem,
+  parameters: {
+    docs: { source: { type: 'dynamic', excludeDecorators: true } },
+  },
 } satisfies Meta<typeof TreeItem>;
 
 export default meta;
@@ -35,6 +38,22 @@ export const States: Story = {
 
 export const Hover: Story = {
   parameters: { pseudo: { hover: true } },
+  render: () => (
+    <TreeItem
+      title="All workloads"
+      hasIcon
+      icon={<FolderIcon size={16} />}
+      hasCheckbox
+      tabIndex={0}
+      className="w-72"
+    >
+      <Tag variant="info">24</Tag>
+    </TreeItem>
+  ),
+};
+
+export const Active: Story = {
+  parameters: { pseudo: { active: true } },
   render: () => (
     <TreeItem
       title="All workloads"

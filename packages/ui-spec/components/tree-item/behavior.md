@@ -44,10 +44,11 @@
 - **Given** `selected`
   **Then** the background takes the highlighted `--ui-background-surface-active`
   fill persistently, and the row carries `data-selected` so a consumer can key
-  off it. This is the same fill the Figma `state=active` swatch previews.
+  off it. The selected fill persists on hover.
 - **Given** a click
   **Then** `onClick` fires and nothing else changes: the row does not select
-  itself. Selection belongs to the tree the consumer composes.
+  itself. The [Tree container](../tree/behavior.md) drives this prop from its
+  active node.
 
 ## Expansion is reflected, not implemented
 
@@ -73,9 +74,9 @@
 - **Given** the default rendering
   **Then** the row is not in the tab order — it sets no `tabIndex` and no role.
 - **Given** a consumer-supplied `tabIndex` (or a composed focusable element)
-  **Then** keyboard focus paints the library's standard 3px `--ui-focus-primary`
-  ring, flush to the row's 2px radius. Mouse focus does not, because it is a
-  `:focus-visible` ring.
+  **Then** keyboard focus paints the active fill and an inset 3px
+  `--ui-focus-primary` ring with a 2px radius. Tree applies the same treatment
+  when its owning treeitem receives keyboard focus.
 
 ## RTL
 
@@ -99,8 +100,8 @@
 
 ## Not owned here
 
-- The tree: its `role="tree"` owner, indentation, `aria-level`, keyboard roving,
-  and type-ahead. The consumer composes rows and supplies all of it.
+- Hierarchy, indentation, ARIA tree roles, and the roving tab stop belong to
+  the [Tree container](../tree/behavior.md) or to a custom composition.
 - Expand/collapse state and the nested list. The row only mirrors that state
   visually, through `expanded`.
 - Selection state, single vs. multi-select, and the checkbox's checked value.

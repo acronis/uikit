@@ -1,31 +1,12 @@
 # TreeItem — accessibility
 
-- **No `role="treeitem"` is forced, on purpose.** A tree item is only valid
-  inside a `role="tree"` (or `role="group"`) owner, and to be announced usefully
-  it needs `aria-expanded`, `aria-level`, `aria-selected`, and a roving
-  `tabindex` — none of which a standalone row can know. Stamping the role on an
-  orphan row would produce an **invalid** tree, not an accessible one. The row is
-  a plain `<div>`, and `render` is how the consumer supplies the real semantics:
+- [Tree](../tree/accessibility.md) supplies the treeitem role, ARIA state and
+  roving tab stop when it renders this visual row.
+- A standalone row renders a plain `div` without a tab stop. For a custom
+  composition, pass `tabIndex` or compose a focusable element with `render`.
 
-  ```tsx
-  <ul role="tree" aria-label="Workloads">
-    <TreeItem render={<li role="treeitem" aria-expanded={open} aria-level={1} />} … />
-  </ul>
-  ```
-
-  This is the same boundary `Breadcrumb` draws — it ships `nav`/`ol`/`li` and the
-  current-page part, not the trail — and `StepperItem`, which documents that
-  sequence semantics belong to the container.
-
-- **Not in the tab order by default.** The row sets no `tabIndex`, so it never
-  becomes a silent tab stop inside a tree that manages focus itself. Pass
-  `tabIndex` (or compose a focusable element) when your tree wants the row
-  focusable; a roving `tabindex` — exactly one focusable row — is the pattern the
-  ARIA tree view calls for.
-
-- **Keyboard focus is visible.** The row carries the library's standard 3px
-  `--ui-focus-primary` `focus-visible` ring, the same one `Button` and
-  `BreadcrumbLink` use, so a focusable row is never focused invisibly.
+- **Keyboard focus is visible.** The row uses an inset 3px `--ui-focus-primary`
+  ring over the active fill, with a 2px radius.
 
 - **The chevron is `aria-hidden` decoration.** It is a visual affordance only:
   the row implements no expand/collapse, so there is no state for it to announce.

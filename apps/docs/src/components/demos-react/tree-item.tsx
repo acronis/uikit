@@ -5,73 +5,46 @@ import {
   FolderIcon,
   PencilIcon,
 } from '@acronis-platform/icons-react/stroke-mono';
-import { ButtonIcon, Tag, TreeItem } from '@acronis-platform/ui-react';
+import { ButtonIcon, Tag, Tree, TreeItem } from '@acronis-platform/ui-react';
 
 export function TreeItemDemo() {
-  // The row owns neither the expand state nor the selection — the tree does.
-  const [open, setOpen] = useState(true);
-  const [selected, setSelected] = useState('cloud');
   const [checked, setChecked] = useState(false);
 
   return (
     <div className="flex flex-col gap-8">
-      {/* A real tree: the consumer supplies the ARIA roles, the indentation,
-          the expand state, and the selection. */}
-      <ul role="tree" aria-label="Workloads" className="w-80">
-        <li role="treeitem" aria-expanded={open} aria-level={1}>
-          <TreeItem
-            expanded={open}
-            hasIcon
-            icon={<FolderIcon size={16} />}
-            title="All workloads"
-            tabIndex={0}
-            onClick={() => setOpen((value) => !value)}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault();
-                setOpen((value) => !value);
-              }
-            }}
-          >
-            <Tag variant="info">24</Tag>
-          </TreeItem>
+      <Tree
+        aria-label="Workloads"
+        className="w-80"
+        defaultExpandedIds={['all']}
+        defaultActiveId="cloud"
+        nodes={[
+          {
+            id: 'all',
+            label: 'All workloads',
+            icon: <FolderIcon size={16} />,
+            extras: <Tag variant="info">24</Tag>,
+            children: [
+              {
+                id: 'machines',
+                label: 'Machines with agents',
+                hasChildren: true,
+                icon: <FolderIcon size={16} />,
+              },
+              {
+                id: 'cloud',
+                label: 'Cloud applications',
+                icon: <FolderIcon size={16} />,
+              },
+              {
+                id: 'unmanaged',
+                label: 'Unmanaged workloads',
+                icon: <FolderIcon size={16} />,
+              },
+            ],
+          },
+        ]}
+      />
 
-          {open && (
-            <ul role="group" className="ps-4">
-              {[
-                { id: 'machines', title: 'Machines with agents', leaf: false },
-                { id: 'cloud', title: 'Cloud applications', leaf: true },
-                { id: 'unmanaged', title: 'Unmanaged workloads', leaf: true },
-              ].map((node) => (
-                <li
-                  key={node.id}
-                  role="treeitem"
-                  aria-level={2}
-                  aria-selected={selected === node.id}
-                >
-                  <TreeItem
-                    isExpandable={!node.leaf}
-                    hasIcon
-                    icon={<FolderIcon size={16} />}
-                    title={node.title}
-                    selected={selected === node.id}
-                    tabIndex={-1}
-                    onClick={() => setSelected(node.id)}
-                    onKeyDown={(event) => {
-                      if (event.key === 'Enter' || event.key === ' ') {
-                        event.preventDefault();
-                        setSelected(node.id);
-                      }
-                    }}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
-        </li>
-      </ul>
-
-      {/* Each optional slot on its own. */}
       <div className="flex w-80 flex-col">
         <TreeItem title="Chevron and title only (the Figma default)" />
         <TreeItem hasIcon title="With the placeholder icon" />
