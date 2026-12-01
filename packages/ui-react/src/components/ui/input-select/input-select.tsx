@@ -455,6 +455,7 @@ function getDescribedOptionAria(
     .split(/\s+/);
 
   return {
+    'aria-label': label,
     'aria-labelledby':
       labelledBy?.trim() || (label?.trim() ? undefined : labelId),
     'aria-describedby': [...new Set(descriptions)].join(' '),
