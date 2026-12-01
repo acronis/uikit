@@ -18,6 +18,7 @@ import {
   InputSelectStatus,
   InputSelectTrigger,
   InputSelectValue,
+  type InputSelectItemProps,
 } from '../input-select';
 
 function Field(props: React.ComponentProps<typeof InputSelect>) {
@@ -129,6 +130,69 @@ describe('InputSelect', () => {
     await userEvent.click(option);
     expect(trigger).toHaveTextContent(/^Apple$/);
   });
+
+  it.each([
+    [
+      'element',
+      <div
+        key="option"
+        aria-label="Custom apple name"
+        aria-describedby="details"
+      />,
+    ],
+    [
+      'callback',
+      (props) => (
+        <div
+          {...props}
+          aria-labelledby="option-name"
+          aria-describedby="details availability"
+        />
+      ),
+    ],
+  ] satisfies [string, InputSelectItemProps['render']][])(
+    'preserves the accessible name and descriptions from a render %s',
+    async (_kind, renderOption) => {
+      render(
+        <InputSelect items={{ apple: 'Apple' }}>
+          <span id="option-name" hidden>
+            Custom apple name
+          </span>
+          <span id="availability" hidden>
+            Available today.
+          </span>
+          <span id="details" hidden>
+            Grown locally.
+          </span>
+          <InputSelectTrigger aria-label="Fruit">
+            <InputSelectValue placeholder="Select an option" />
+          </InputSelectTrigger>
+          <InputSelectContent>
+            <InputSelectItem
+              value="apple"
+              render={renderOption}
+              aria-describedby="availability"
+              description="A crisp fruit."
+            >
+              Apple
+            </InputSelectItem>
+          </InputSelectContent>
+        </InputSelect>
+      );
+      const trigger = screen.getByRole('combobox', { name: 'Fruit' });
+      await userEvent.click(trigger);
+      const option = screen.getByRole('option');
+      expect(option).toHaveAccessibleName('Custom apple name');
+      expect(option).toHaveAccessibleDescription(
+        'Grown locally. Available today. A crisp fruit.'
+      );
+      expect(option.getAttribute('aria-describedby')?.split(' ')).toHaveLength(
+        3
+      );
+      await userEvent.click(option);
+      expect(trigger).toHaveTextContent(/^Apple$/);
+    }
+  );
 
   it('applies the idle input-select token classes to the trigger', () => {
     render(<Field />);

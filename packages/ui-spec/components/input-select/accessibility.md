@@ -84,8 +84,9 @@
   check and the leading multi-select checkbox are decorative. The option itself is
   the focusable control.
 - **Option description:** the option label supplies the accessible name and the
-  secondary line supplies `aria-describedby`. A consumer-provided accessible name
-  or additional description can also be used. Keep description content non-interactive.
+  secondary line supplies `aria-describedby`. A custom accessible name can be supplied
+  on the option or its rendered element. IDs supplied through either path are added to
+  the native description association. Keep description content non-interactive.
 - **Focus visible:** keyboard focus paints a 3px ring flush to the trigger —
   `--ui-focus-primary` normally, `--ui-focus-error` while `aria-invalid`.
 - **Disabled:** native `disabled` removes the trigger from the tab order and blocks
