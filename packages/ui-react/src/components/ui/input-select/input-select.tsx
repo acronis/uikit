@@ -422,6 +422,83 @@ function nestingWidth(indent: number): number {
   return NESTING_BASE + (indent - 1) * NESTING_STEP;
 }
 
+function getClippedLabel(element: HTMLElement | null): string | null {
+  if (!element || element.scrollWidth <= element.clientWidth + 1) return null;
+  return element.innerText.trim() || null;
+}
+
+function InputSelectLabelTooltip({
+  children,
+  disabled,
+  labelRef,
+}: {
+  children: React.ReactElement;
+  disabled?: boolean;
+  labelRef: React.RefObject<HTMLElement | null>;
+}) {
+  const portalContainer = React.useContext(InputSelectPortalContext);
+  const direction = useDirection();
+  const [text, setText] = React.useState<string | null>(null);
+  const [side, setSide] = React.useState<'left' | 'right'>('right');
+  const open = text !== null;
+
+  React.useEffect(() => {
+    const element = labelRef.current;
+    if (!open || !element) return;
+
+    // Keep an open tooltip in sync when the label changes or starts fitting.
+    const update = () => setText(getClippedLabel(element));
+    const resizeObserver = new ResizeObserver(update);
+    const mutationObserver = new MutationObserver(update);
+    resizeObserver.observe(element);
+    mutationObserver.observe(element, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    return () => {
+      resizeObserver.disconnect();
+      mutationObserver.disconnect();
+    };
+  }, [open, labelRef]);
+
+  return (
+    <Tooltip
+      disabled={disabled}
+      open={open}
+      onOpenChange={(nextOpen, details) => {
+        // The listbox still owns Escape while a row's tooltip is open.
+        if (details.reason === 'escape-key') details.allowPropagation();
+        if (!nextOpen) {
+          setText(null);
+          return;
+        }
+
+        const element = labelRef.current;
+        const clippedLabel = getClippedLabel(element);
+        if (!element || !clippedLabel) {
+          details.cancel();
+          return;
+        }
+        const rtl =
+          direction === 'rtl' || getComputedStyle(element).direction === 'rtl';
+        setSide(rtl ? 'left' : 'right');
+        setText(clippedLabel);
+      }}
+    >
+      <TooltipTrigger render={children} />
+      <TooltipContent
+        aria-hidden
+        anchor={labelRef}
+        portalContainer={portalContainer}
+        side={side}
+      >
+        {text}
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 export interface InputSelectItemProps extends React.ComponentPropsWithoutRef<
   typeof SelectPrimitive.Item
 > {
@@ -484,13 +561,7 @@ const InputSelectItem = React.forwardRef<
   } = itemProps;
   const multiple = React.useContext(InputSelectModeContext);
   const filter = React.useContext(InputSelectFilterContext);
-  const portalContainer = React.useContext(InputSelectPortalContext);
-  const direction = useDirection();
-  const labelRef = React.useRef<HTMLSpanElement>(null);
-  const [tooltipOpen, setTooltipOpen] = React.useState(false);
-  const [tooltipSide, setTooltipSide] = React.useState<'left' | 'right'>(
-    'right'
-  );
+  const labelRef = React.useRef<HTMLDivElement>(null);
   const labelId = React.useId();
   const hasDescription =
     description != null &&
@@ -531,33 +602,13 @@ const InputSelectItem = React.forwardRef<
     label !== undefined &&
     !label.toLowerCase().includes(query);
 
-  React.useEffect(() => {
-    const element = labelRef.current;
-    if (!tooltipOpen || !element) return;
-
-    // A wider popup can make the label fit while the tooltip is open.
-    const observer = new ResizeObserver(() => {
-      if (element.scrollWidth <= element.clientWidth + 1) setTooltipOpen(false);
-    });
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [tooltipOpen, plainLabel]);
-
   const itemText = (
     <SelectPrimitive.ItemText
+      ref={labelRef}
       id={hasDescription ? labelId : undefined}
-      className={cn(
-        !hasDescription && 'min-w-0 flex-1',
-        plainLabel === undefined && 'truncate'
-      )}
+      className={cn('truncate', !hasDescription && 'min-w-0 flex-1')}
     >
-      {plainLabel === undefined ? (
-        children
-      ) : (
-        <span ref={labelRef} className="block truncate">
-          {plainLabel}
-        </span>
-      )}
+      {children}
     </SelectPrimitive.ItemText>
   );
   const item = (
@@ -635,42 +686,13 @@ const InputSelectItem = React.forwardRef<
     </SelectPrimitive.Item>
   );
 
-  // Keep the option mounted when its label changes between plain text and markup.
   return (
-    <Tooltip
-      disabled={
-        plainLabel === undefined || props.disabled || (hidden ?? autoHidden)
-      }
-      open={tooltipOpen}
-      onOpenChange={(open, details) => {
-        // The listbox still owns Escape while an option's tooltip is open.
-        if (details.reason === 'escape-key') details.allowPropagation();
-        if (open) {
-          const element = labelRef.current;
-          if (!element || element.scrollWidth <= element.clientWidth + 1) {
-            details.cancel();
-            return;
-          }
-          const rtl =
-            direction === 'rtl' ||
-            getComputedStyle(element).direction === 'rtl';
-          setTooltipSide(rtl ? 'left' : 'right');
-        }
-        setTooltipOpen(open);
-      }}
+    <InputSelectLabelTooltip
+      disabled={props.disabled || (hidden ?? autoHidden)}
+      labelRef={labelRef}
     >
-      <TooltipTrigger render={item} />
-      {plainLabel !== undefined && (
-        <TooltipContent
-          aria-hidden
-          anchor={labelRef}
-          portalContainer={portalContainer}
-          side={tooltipSide}
-        >
-          {plainLabel}
-        </TooltipContent>
-      )}
-    </Tooltip>
+      {item}
+    </InputSelectLabelTooltip>
   );
 });
 InputSelectItem.displayName = 'InputSelectItem';
@@ -701,37 +723,62 @@ export interface InputSelectExpanderProps
 const InputSelectExpander = React.forwardRef<
   HTMLButtonElement,
   InputSelectExpanderProps
->(({ className, children, expanded, onToggle, icon, indent, ...props }, ref) => (
-  <button
-    ref={ref}
-    type="button"
-    onClick={onToggle}
-    aria-expanded={expanded}
-    className={cn(
-      'group/item relative flex w-full cursor-default items-center gap-[var(--ui-input-select-dropdown-item-global-container-gap)] px-[var(--ui-input-select-dropdown-item-global-container-padding-x)] py-[var(--ui-input-select-dropdown-item-global-container-padding-y)] text-start leading-6 text-[var(--ui-input-select-dropdown-item-global-label-color)] outline-none select-none',
-      'bg-[var(--ui-input-select-dropdown-item-unselected-container-color-idle)] hover:bg-[var(--ui-input-select-dropdown-item-unselected-container-color-hover)]',
-      className
-    )}
-    {...props}
-  >
-    <span
-      aria-hidden="true"
-      className="flex shrink-0 items-center justify-end text-[var(--ui-input-select-dropdown-item-global-icon-collapse)]"
-      style={{
-        minWidth:
-          typeof indent === 'number' && indent > 0 ? nestingWidth(indent) : NESTING_BASE,
-      }}
-    >
-      {expanded ? <ChevronDownIcon size={16} /> : <ChevronRightIcon size={16} />}
-    </span>
-    {icon && (
-      <span className="flex shrink-0 items-center text-[var(--ui-input-select-dropdown-item-global-icon-tenant)]">
-        {icon}
-      </span>
-    )}
-    <span className="min-w-0 flex-1 truncate">{children}</span>
-  </button>
-));
+>(
+  (
+    { className, children, expanded, onToggle, icon, indent, ...props },
+    ref
+  ) => {
+    const labelRef = React.useRef<HTMLSpanElement>(null);
+    const expander = (
+      <button
+        ref={ref}
+        type="button"
+        onClick={onToggle}
+        aria-expanded={expanded}
+        className={cn(
+          'group/item relative flex w-full cursor-default items-center gap-[var(--ui-input-select-dropdown-item-global-container-gap)] px-[var(--ui-input-select-dropdown-item-global-container-padding-x)] py-[var(--ui-input-select-dropdown-item-global-container-padding-y)] text-start leading-6 text-[var(--ui-input-select-dropdown-item-global-label-color)] outline-none select-none',
+          'bg-[var(--ui-input-select-dropdown-item-unselected-container-color-idle)] hover:bg-[var(--ui-input-select-dropdown-item-unselected-container-color-hover)]',
+          className
+        )}
+        {...props}
+      >
+        <span
+          aria-hidden="true"
+          className="flex shrink-0 items-center justify-end text-[var(--ui-input-select-dropdown-item-global-icon-collapse)]"
+          style={{
+            minWidth:
+              typeof indent === 'number' && indent > 0
+                ? nestingWidth(indent)
+                : NESTING_BASE,
+          }}
+        >
+          {expanded ? (
+            <ChevronDownIcon size={16} />
+          ) : (
+            <ChevronRightIcon size={16} />
+          )}
+        </span>
+        {icon && (
+          <span className="flex shrink-0 items-center text-[var(--ui-input-select-dropdown-item-global-icon-tenant)]">
+            {icon}
+          </span>
+        )}
+        <span ref={labelRef} className="min-w-0 flex-1 truncate">
+          {children}
+        </span>
+      </button>
+    );
+
+    return (
+      <InputSelectLabelTooltip
+        disabled={props.disabled || props.hidden}
+        labelRef={labelRef}
+      >
+        {expander}
+      </InputSelectLabelTooltip>
+    );
+  }
+);
 InputSelectExpander.displayName = 'InputSelectExpander';
 
 const InputSelectDescription = React.forwardRef<
