@@ -15,6 +15,6 @@ While no nodes are available, the root is a named group outside the sequential t
 | Enter      | Activate the focused node.                                                         |
 | Space      | Activate in single mode or toggle the focused node's check state in multiple mode. |
 
-Single selection is announced with `aria-selected`. Multiple selection is announced with `aria-multiselectable` on the tree and `aria-checked` on checkable nodes. The visual checkbox is hidden from assistive technology and excluded from sequential focus. Use display-only icons and trailing content so every row remains a single keyboard target.
+Single selection is announced with `aria-selected`. Multiple selection is announced with `aria-multiselectable` on the tree and `aria-checked` on checkable nodes. In multiple mode, the active node has `aria-current="true"` independently of focus and checkbox selection. The visual checkbox is hidden from assistive technology and excluded from sequential focus. Use display-only icons and trailing content so every row remains a single keyboard target.
 
 [WAI-ARIA Tree View Pattern](https://www.w3.org/WAI/ARIA/apg/patterns/treeview/)

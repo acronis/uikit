@@ -133,6 +133,12 @@ export const CheckboxSelection: Story = {
     await expect(cloud).toHaveAttribute('aria-checked', 'mixed');
     await expect(cloud).toHaveAttribute('aria-expanded', 'true');
     await expect(mail).toHaveFocus();
+
+    await userEvent.keyboard('{Enter}{ArrowDown}');
+    await expect(mail).toHaveAttribute('aria-current', 'true');
+    await expect(mail).toHaveAttribute('aria-checked', 'true');
+    await expect(local).toHaveFocus();
+    await expect(local).not.toHaveAttribute('aria-current');
   },
 };
 

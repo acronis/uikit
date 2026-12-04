@@ -322,6 +322,7 @@ const Tree = React.forwardRef<HTMLUListElement, TreeProps>(
             aria-expanded={isBranch ? isExpanded : undefined}
             aria-selected={multiple ? undefined : isActive}
             aria-checked={checkState}
+            aria-current={multiple && isActive ? true : undefined}
             tabIndex={tabStopId === node.id ? 0 : -1}
             data-slot="tree-node"
             className="min-w-0 focus-visible:outline-none"
