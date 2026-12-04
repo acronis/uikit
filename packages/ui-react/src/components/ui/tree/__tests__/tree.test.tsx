@@ -403,5 +403,18 @@ describe('Tree', () => {
     expect(tabStops()).toEqual([node('Cloud')]);
     fireEvent.keyDown(node('Cloud'), { key: 'Enter' });
     expect(onActivate).toHaveBeenCalledWith('cloud');
+    expect(node('Cloud')).toHaveAttribute('aria-current', 'true');
+    expect(node('Cloud')).toHaveAttribute('aria-checked', 'mixed');
+
+    await user.keyboard('{ArrowDown}');
+    expect(node('Local')).toHaveFocus();
+    expect(node('Local')).not.toHaveAttribute('aria-current');
+    expect(node('Cloud')).toHaveAttribute('aria-current', 'true');
+
+    await user.click(screen.getByText('Local'));
+    expect(node('Local')).toHaveAttribute('aria-current', 'true');
+    expect(node('Local')).toHaveAttribute('aria-checked', 'true');
+    expect(node('Local')).not.toHaveAttribute('aria-selected');
+    expect(node('Cloud')).not.toHaveAttribute('aria-current');
   });
 });

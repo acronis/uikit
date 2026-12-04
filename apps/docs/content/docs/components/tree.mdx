@@ -37,7 +37,7 @@ Pass `aria-busy` while the tree's data is loading. With an empty `nodes` array, 
 
 ## Checkbox selection
 
-Set `selectionMode="multiple"` and give each checkable node a `checkState` of `true`, `false`, or `'mixed'`. Update your data in `onCheckedChange`. Checking a node is independent of activation and expansion. Derive parent check states and apply any rules for checking descendants in your application.
+Set `selectionMode="multiple"` and give each checkable node a `checkState` of `true`, `false`, or `'mixed'`. Update your data in `onCheckedChange`. Checking a node is independent of activation and expansion. The active node is exposed as the current item to assistive technology. Derive parent check states and apply any rules for checking descendants in your application.
 
 ## Keyboard navigation
 
