@@ -95,12 +95,11 @@ available horizontal space. A consumer can set an explicit width for a wider
 picker, and the same cap applies. The popup scrolls vertically when its content
 exceeds the available height.
 
-**Given** an option label that is wider than its row
-**Then** the label stays on one line and displays an ellipsis. Assistive
-technology still has access to the full option name, and the option remains
-selectable. Hovering the option or moving keyboard focus to it reveals the full
-text in a tooltip. The tooltip opens beside the label toward the inline end when
-space allows. Labels that fit have no tooltip.
+**Given** an option or expandable group with a label that is clipped by its row
+**Then** assistive technology still has access to the full row name. Hovering the
+row or moving keyboard focus to it reveals the full text in a tooltip, including
+for labels rendered with inline markup. The tooltip opens beside the label
+toward the inline end when space allows. Labels that fit have no tooltip.
 
 **Given** an option with a long `description`
 **Then** its description wraps within the option row, including long unbroken

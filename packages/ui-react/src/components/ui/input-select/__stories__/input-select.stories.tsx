@@ -311,6 +311,72 @@ export const LongOptionLabel: Story = {
   },
 };
 
+const managedOptionLabel =
+  'Managed by the organization for all enrolled devices';
+const managedGroupLabel = 'Managed device groups for the North America region';
+
+export const LongCustomAndGroupLabels: Story = {
+  parameters: {
+    docs: { source: { type: 'dynamic', excludeDecorators: true } },
+  },
+  decorators: LongOptionLabel.decorators,
+  render: function LongCustomAndGroupLabelsStory() {
+    const [expanded, setExpanded] = useState(false);
+
+    return (
+      <div className="w-[32rem]">
+        <InputSelect items={{ managed: managedOptionLabel, child: 'Laptops' }}>
+          <InputSelectField className="w-56">
+            <InputSelectLabel>Device management</InputSelectLabel>
+            <InputSelectTrigger>
+              <InputSelectValue placeholder="Select a device group" />
+            </InputSelectTrigger>
+          </InputSelectField>
+          <InputSelectContent>
+            <InputSelectItem value="managed">
+              <strong>Managed</strong> by the organization for all enrolled
+              devices
+            </InputSelectItem>
+            <InputSelectExpander
+              expanded={expanded}
+              onToggle={() => setExpanded(!expanded)}
+            >
+              {managedGroupLabel}
+            </InputSelectExpander>
+            <InputSelectItem value="child" indent={2} hidden={!expanded}>
+              Laptops
+            </InputSelectItem>
+          </InputSelectContent>
+        </InputSelect>
+      </div>
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+    const tooltip = (text: string) =>
+      body.getByText(text, { selector: '[data-side][data-open]' });
+
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}');
+
+    const popup = await body.findByRole('listbox');
+    const option = within(popup).getByRole('option', {
+      name: managedOptionLabel,
+    });
+    const group = within(popup).getByRole('button', {
+      name: managedGroupLabel,
+    });
+    await waitFor(() => {
+      expect(option).toHaveFocus();
+      expect(tooltip(managedOptionLabel)).toBeVisible();
+    });
+
+    await userEvent.hover(group);
+    await waitFor(() => expect(tooltip(managedGroupLabel)).toBeVisible());
+    expect(group).toHaveAttribute('aria-expanded', 'false');
+  },
+};
+
 const longOptionDescription =
   'Covers essential controls for teams with a long identifier like StandardImplementationGroupOneForSmallTeams.';
 

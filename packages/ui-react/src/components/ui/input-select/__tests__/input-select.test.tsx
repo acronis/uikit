@@ -228,73 +228,130 @@ describe('InputSelect', () => {
     expect(trigger).toHaveTextContent(longLabel);
   });
 
-  it('reveals only clipped labels on keyboard focus and preserves Escape and selection', async () => {
-    const longLabel = 'An option label that overflows its available width';
+  it.each(['plain text', 'markup'] as const)(
+    'reveals clipped %s on keyboard focus and preserves Escape and selection',
+    async (labelType) => {
+      const longLabel = 'An option label that overflows its available width';
+      const scrollWidth = vi
+        .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
+        .mockImplementation(function (this: HTMLElement) {
+          return this.classList.contains('truncate') &&
+            this.textContent === longLabel
+            ? 240
+            : 0;
+        });
+      const user = userEvent.setup();
+      const onValueChange = vi.fn();
+
+      try {
+        render(
+          <InputSelect
+            items={{ long: longLabel, short: 'Short' }}
+            onValueChange={onValueChange}
+          >
+            <InputSelectTrigger aria-label="Mode" />
+            <InputSelectContent>
+              <InputSelectItem
+                value="long"
+                description="Further details"
+                render={<div id="long-option" />}
+                textValue="Search alias"
+              >
+                {labelType === 'markup' ? (
+                  <strong>{longLabel}</strong>
+                ) : (
+                  longLabel
+                )}
+              </InputSelectItem>
+              <InputSelectItem value="short">Short</InputSelectItem>
+            </InputSelectContent>
+          </InputSelect>
+        );
+
+        const trigger = screen.getByRole('combobox', { name: 'Mode' });
+        await user.tab();
+        await user.keyboard('{ArrowDown}');
+
+        const longOption = await screen.findByRole('option', {
+          name: longLabel,
+        });
+        await waitFor(() => {
+          expect(longOption).toHaveFocus();
+          expect(screen.getAllByText(longLabel)).toHaveLength(2);
+        });
+        expect(longOption).toHaveAccessibleDescription('Further details');
+        expect(longOption).toHaveAttribute('id', 'long-option');
+
+        await user.keyboard('{ArrowDown}');
+        await waitFor(() => {
+          expect(screen.getByRole('option', { name: 'Short' })).toHaveFocus();
+          expect(screen.getAllByText(longLabel)).toHaveLength(1);
+          expect(screen.getAllByText('Short')).toHaveLength(1);
+        });
+
+        await user.keyboard('{ArrowUp}');
+        await waitFor(() =>
+          expect(screen.getAllByText(longLabel)).toHaveLength(2)
+        );
+        await user.keyboard('{Escape}');
+        await waitFor(() => {
+          expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+          expect(trigger).toHaveFocus();
+        });
+
+        await user.keyboard('{ArrowDown}');
+        await waitFor(() =>
+          expect(screen.getAllByText(longLabel)).toHaveLength(2)
+        );
+        await user.keyboard('{Enter}');
+        expect(onValueChange).toHaveBeenCalledWith('long', expect.anything());
+      } finally {
+        scrollWidth.mockRestore();
+      }
+    }
+  );
+
+  it('reveals a clipped expandable group label on hover and still toggles the group', async () => {
+    const longLabel = 'An expandable group label that overflows its row';
     const scrollWidth = vi
       .spyOn(HTMLElement.prototype, 'scrollWidth', 'get')
       .mockImplementation(function (this: HTMLElement) {
-        return this.tagName === 'SPAN' && this.textContent === longLabel
+        return this.classList.contains('truncate') &&
+          this.textContent === longLabel
           ? 240
           : 0;
       });
-    const user = userEvent.setup();
+    const onToggle = vi.fn();
     const onValueChange = vi.fn();
+    const user = userEvent.setup();
 
     try {
       render(
-        <InputSelect
-          items={{ long: longLabel, short: 'Short' }}
-          onValueChange={onValueChange}
-        >
-          <InputSelectTrigger aria-label="Mode" />
+        <InputSelect items={{ child: 'Child' }} onValueChange={onValueChange}>
+          <InputSelectTrigger aria-label="Group" />
           <InputSelectContent>
-            <InputSelectItem
-              value="long"
-              description="Further details"
-              render={<div id="long-option" />}
-            >
+            <InputSelectExpander expanded={false} onToggle={onToggle}>
               {longLabel}
+            </InputSelectExpander>
+            <InputSelectItem value="child" hidden>
+              Child
             </InputSelectItem>
-            <InputSelectItem value="short">Short</InputSelectItem>
           </InputSelectContent>
         </InputSelect>
       );
 
-      const trigger = screen.getByRole('combobox', { name: 'Mode' });
-      await user.tab();
-      await user.keyboard('{ArrowDown}');
-
-      const longOption = await screen.findByRole('option', { name: longLabel });
-      await waitFor(() => {
-        expect(longOption).toHaveFocus();
-        expect(screen.getAllByText(longLabel)).toHaveLength(2);
-      });
-      expect(longOption).toHaveAccessibleDescription('Further details');
-      expect(longOption).toHaveAttribute('id', 'long-option');
-
-      await user.keyboard('{ArrowDown}');
-      await waitFor(() => {
-        expect(screen.getByRole('option', { name: 'Short' })).toHaveFocus();
-        expect(screen.getAllByText(longLabel)).toHaveLength(1);
-        expect(screen.getAllByText('Short')).toHaveLength(1);
-      });
-
-      await user.keyboard('{ArrowUp}');
+      await user.click(screen.getByRole('combobox', { name: 'Group' }));
+      const expander = screen.getByRole('button', { name: longLabel });
+      await user.hover(expander);
       await waitFor(() =>
         expect(screen.getAllByText(longLabel)).toHaveLength(2)
       );
-      await user.keyboard('{Escape}');
-      await waitFor(() => {
-        expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
-        expect(trigger).toHaveFocus();
-      });
+      expect(expander).toHaveAttribute('aria-expanded', 'false');
 
-      await user.keyboard('{ArrowDown}');
-      await waitFor(() =>
-        expect(screen.getAllByText(longLabel)).toHaveLength(2)
-      );
-      await user.keyboard('{Enter}');
-      expect(onValueChange).toHaveBeenCalledWith('long', expect.anything());
+      await user.click(expander);
+      expect(onToggle).toHaveBeenCalledOnce();
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(screen.getByRole('listbox')).toBeInTheDocument();
     } finally {
       scrollWidth.mockRestore();
     }
