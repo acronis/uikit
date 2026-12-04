@@ -1,5 +1,27 @@
 # @acronis-platform/ui-react
 
+## 7.1.0
+
+### Minor Changes
+
+- [#803](https://github.com/acronis/uikit/pull/803) [`92bdb1b`](https://github.com/acronis/uikit/commit/92bdb1b81dcddcae1a1cd56eb62bf37cbc6dd5e7) Thanks [@marta-sampedro](https://github.com/marta-sampedro)! - Add `Tree`, a hierarchical container built on `TreeItem` with keyboard navigation, a single tab stop, controlled or uncontrolled expansion and activation, and optional tri-state checkbox selection.
+
+  In multiple-selection mode, expose the active node to assistive technology independently of checkbox selection and keyboard focus.
+
+- [#800](https://github.com/acronis/uikit/pull/800) [`d1f28ee`](https://github.com/acronis/uikit/commit/d1f28ee165556c4ec999c643eec5029c0b8f41b3) Thanks [@marta-sampedro](https://github.com/marta-sampedro)! - Add per-value chips to `FilterSearchAppliedFilters` with `splitFilterKeys`. Chip removal keeps the other selected values and supports localized remove labels through `getRemoveFilterValueLabel`.
+
+- [#804](https://github.com/acronis/uikit/pull/804) [`28e8b51`](https://github.com/acronis/uikit/commit/28e8b51ce97ebf0959a92e22b971b0d634fb1b74) Thanks [@marta-sampedro](https://github.com/marta-sampedro)! - Add an optional `description` prop to `InputSelectItem`. Descriptions wrap below the label in the standard secondary text style and are exposed separately to assistive technology.
+
+  Show the full 16 × 16 px checkmark on selected single-select options. Multiple-select options use the leading checkbox with a compact checkmark.
+
+  Match `InputSelect` and `Select` popup widths to their anchors by default, capped at the available horizontal space. Consumers can set a preferred width with `className`. Long descriptions stay within the popup. Hovering or focusing a clipped label reveals its full text in a tooltip for options and expandable groups, including labels rendered with inline markup. The tooltip follows the label's reading direction.
+
+### Patch Changes
+
+- [#801](https://github.com/acronis/uikit/pull/801) [`3154ddf`](https://github.com/acronis/uikit/commit/3154ddf8e9a7f7d864ea5d6e82df2e6d00074847) Thanks [@marta-sampedro](https://github.com/marta-sampedro)! - Enable Apply as soon as the FilterSearch filter panel opens, including for empty or unchanged drafts. Use the standard kit shadow on select dropdowns and date-range calendars opened from filter fields.
+
+- [#796](https://github.com/acronis/uikit/pull/796) [`fe2a33c`](https://github.com/acronis/uikit/commit/fe2a33cbc0f500714af57c8f9a3750b3c6d56d67) Thanks [@marta-sampedro](https://github.com/marta-sampedro)! - Share portal-container positioning logic and apply fixed positioning to tooltips, dropdown menus, InputSelect, and Combobox when they portal into a resolved container.
+
 ## 7.0.1
 
 ### Patch Changes
