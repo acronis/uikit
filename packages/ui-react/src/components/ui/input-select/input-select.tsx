@@ -236,7 +236,7 @@ const InputSelectContent = React.forwardRef<
     /**
      * Render the dropdown chrome like `PopoverContent` (`--ui-popover-container-*`
      * tokens and fade/zoom/slide enter-exit animation) instead of the default
-     * `--ui-input-select-dropdown-container-*` tokens and `shadow-md`. A field
+     * `--ui-input-select-dropdown-container-*` tokens and `--ui-shadow-md`. A field
      * inside `FilterSearchFilters` uses the kit shadow in either style.
      * See `components/ui/popover/popover.tsx`.
      */
@@ -292,7 +292,7 @@ const InputSelectContent = React.forwardRef<
                   'data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2',
                 ]
               : 'rounded-[var(--ui-input-select-dropdown-container-border-radius)] border border-[var(--ui-input-select-dropdown-container-border-color)] bg-[var(--ui-input-select-dropdown-container-color)]',
-            fieldShadow ?? (!isPopoverStyled && 'shadow-md'),
+            fieldShadow ?? (!isPopoverStyled && 'shadow-[var(--ui-shadow-md)]'),
             className
           )}
           {...props}
