@@ -9,7 +9,7 @@ import { CardDemo, CardCollapsibleDemo } from '@/components/demos-react/card';
 ## Usage
 
 ```tsx
-import { Card, CardHeader, CardContent, CardFooter } from '@acronis-platform/ui-react';
+import { Card, CardHeader, CardContent, CardFooter, CardSection } from '@acronis-platform/ui-react';
 ```
 
 `Card` is a compound component: a bordered, rounded surface assembled from parts.
@@ -23,6 +23,10 @@ the shared semantic tokens (`--ui-background-surface-primary`,
 `--ui-text-on-surface-primary`, `--ui-border-on-surface-border`, swapping to
 `--ui-border-on-surface-border-error` when `hasError` is set).
 
+Compose the body with [CardSection](/components/card-section). Its variant
+determines the top and horizontal padding. Set `className="px-0"` on
+`CardContent` so it contributes only the bottom padding.
+
 ## Examples
 
 <DemoReact>
@@ -34,8 +38,8 @@ A card with a header, body, and footer actions:
 ```tsx
 <Card className="w-[350px]">
   <CardHeader title="Backup status" description="Last successful run 5 minutes ago." hasDescription />
-  <CardContent>
-    <p>All 24 workloads are protected and up to date.</p>
+  <CardContent className="px-0">
+    <CardSection variant="slot" content={<p>All 24 workloads are protected and up to date.</p>} />
   </CardContent>
   <CardFooter className="gap-2">
     <Button>View report</Button>
@@ -49,8 +53,8 @@ An error state — only the root border color changes:
 ```tsx
 <Card hasError className="w-[350px]">
   <CardHeader title="Backup status" description="Last run failed." hasDescription />
-  <CardContent>
-    <p>Retry the job or check the agent logs.</p>
+  <CardContent className="px-0">
+    <CardSection variant="slot" content={<p>Retry the job or check the agent logs.</p>} />
   </CardContent>
 </Card>
 ```
@@ -69,8 +73,8 @@ A reorderable, switchable card with an avatar and rename:
     hasRename
     onRename={() => setRenaming(true)}
   />
-  <CardContent>
-    <p>Every header feature combined: drag, switch, avatar, rename.</p>
+  <CardContent className="px-0">
+    <CardSection variant="slot" content={<p>Every header feature combined: drag, switch, avatar, rename.</p>} />
   </CardContent>
 </Card>
 ```
@@ -79,8 +83,8 @@ Just content, no header or footer:
 
 ```tsx
 <Card className="w-[350px]">
-  <CardContent className="pt-4">
-    <p>A bare card with content and no header or footer.</p>
+  <CardContent className="px-0">
+    <CardSection variant="slot" content={<p>A bare card with content and no header or footer.</p>} />
   </CardContent>
 </Card>
 ```
@@ -101,7 +105,7 @@ itself stays visible in both states — only the content wrapped in
 </DemoReact>
 
 ```tsx
-import { AccordionContainer, Card, CardContent, CardHeader } from '@acronis-platform/ui-react';
+import { AccordionContainer, Card, CardContent, CardHeader, CardSection } from '@acronis-platform/ui-react';
 
 <Card className="w-[350px]">
   <AccordionContainer collapsible defaultOpen>
@@ -115,8 +119,11 @@ import { AccordionContainer, Card, CardContent, CardHeader } from '@acronis-plat
           collapseLabel="Toggle backup policy"
         />
         <AccordionContainer.Content>
-          <CardContent>
-            <p>Collapse the card to hide the content while keeping the header visible.</p>
+          <CardContent className="px-0">
+            <CardSection
+              variant="slot"
+              content={<p>Collapse the card to hide the content while keeping the header visible.</p>}
+            />
           </CardContent>
         </AccordionContainer.Content>
       </>
