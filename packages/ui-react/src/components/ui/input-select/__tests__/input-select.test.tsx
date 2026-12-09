@@ -576,10 +576,11 @@ describe('InputSelect', () => {
     const popup = screen.getByRole('listbox');
     expect(popup).toHaveClass(
       'bg-[var(--ui-input-select-dropdown-container-color)]',
-      'shadow-md',
+      'shadow-[var(--ui-shadow-md)]',
       'w-[var(--anchor-width)]',
       'max-w-[var(--available-width)]'
     );
+    expect(popup).not.toHaveClass('shadow-md');
   });
 
   it('renders the dropdown with popover tokens and no shadow when isPopoverStyled', async () => {

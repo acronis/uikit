@@ -871,7 +871,7 @@ export const EnforcedPlacement: Story = {
 
 // Renders the dropdown with `PopoverContent`'s chrome (`--ui-popover-container-*`
 // tokens, no shadow, fade/zoom/slide animation) instead of the default
-// `--ui-input-select-dropdown-container-*` tokens + static `shadow-md`.
+// `--ui-input-select-dropdown-container-*` tokens and `--ui-shadow-md`.
 // animationDelay lets the open transition settle before the screenshot.
 export const PopoverStyled: Story = {
   args: { defaultOpen: true },
