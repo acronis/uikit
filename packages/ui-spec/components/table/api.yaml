@@ -9,6 +9,25 @@ component: Table
 # here too — the hooks under `methods`.
 contract:
   properties:
+    - name: sticky-header
+      type: boolean
+      required: false
+      default: false
+      description: >-
+        On the table root — pin the header row to the top of the scroll
+        container while the body scrolls. The container then takes the height
+        its parent gives it, so the parent must be height-constrained (e.g. a
+        flex column with a fixed height); with no constraint nothing scrolls.
+    - name: container-ref
+      type: 'Ref<HTMLDivElement>'
+      required: false
+      description: >-
+        On the table root — ref to the scroll container (the element that
+        scrolls), e.g. as an observer root.
+    - name: container-class-name
+      type: string
+      required: false
+      description: On the table root — extra classes for the scroll container.
     - name: selected
       type: boolean
       required: false

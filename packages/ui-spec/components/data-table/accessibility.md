@@ -36,6 +36,10 @@
   `loadingMoreLabel` to localize the message. The observer sentinel is omitted
   while this status row is shown.
 
+- `stickyHeader` is visual only: the header stays a native `<thead>` with
+  `<th>` column headers, and the scroll container is a plain `div`
+  (`data-slot="table-container"`) with no added role or label.
+
 ## Known limitations
 
 - **Column reordering (`enableColumnReordering`) is pointer-only.** It is native
@@ -51,4 +55,7 @@
 DataTable composes already-themed components; their tokens meet contrast in light
 and dark. The wrapper border (`--ui-border-on-surface-border`) and muted
 empty-state / pagination text (`--ui-text-on-surface-secondary`) meet the
-relevant contrast over the page surface.
+relevant contrast over the page surface. With `stickyHeader`, header cells fill
+with `--table-header-fill` (default `--ui-background-surface-primary`) and sortable
+headers tint with `--ui-table-header-cell-color-{hover,active}` over it; re-verify
+contrast if you override `--table-header-fill`.

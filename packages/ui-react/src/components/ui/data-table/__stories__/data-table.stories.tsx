@@ -434,14 +434,13 @@ function CoreCapabilitiesDemo() {
           Delete
         </Button>
       </DataTableBulkActionsBar>
-      {/* Fixed height + overflow-auto gives the sentinel row somewhere to
-          scroll within — the IntersectionObserver still measures against the
-          viewport, but the row only reaches it once this pane is scrolled. */}
-      <div
-        className="max-h-96 overflow-auto"
-        data-testid="infinite-scroll-pane"
-      >
+      {/* A fixed-height parent bounds the table's own scroll container (which
+          also pins the header). The IntersectionObserver still measures
+          against the viewport, but the sentinel row only reaches it once that
+          container is scrolled. */}
+      <div className="flex h-96 flex-col" data-testid="infinite-scroll-pane">
         <DataTable
+          stickyHeader
           columns={workloadColumns}
           data={items}
           enableColumnResizing
@@ -479,7 +478,11 @@ export const CoreCapabilities: Story = {
     // auto-load every page the moment it's opened.
     if (!navigator.webdriver) return;
     const canvas = within(canvasElement);
-    const pane = await canvas.findByTestId('infinite-scroll-pane');
+    const frame = await canvas.findByTestId('infinite-scroll-pane');
+    const pane = frame.querySelector<HTMLElement>(
+      '[data-slot="table-container"]'
+    );
+    if (!pane) return;
     // The sentinel only intersects once the pane is scrolled to the bottom, and
     // it moves down again after each appended page — so re-scroll on every poll
     // until the bulk-actions bar reports the full dataset as loaded.
@@ -535,20 +538,23 @@ function CoreCapabilitiesWithPaginationDemo() {
           Delete
         </Button>
       </DataTableBulkActionsBar>
-      <DataTable
-        columns={workloadColumns}
-        data={pageItems}
-        enableColumnResizing
-        enableColumnReordering
-        rowSelection={rowSelection}
-        onRowSelectionChange={setRowSelection}
-        renderRowActions={(row) => (
-          <DropdownMenuGroup>
-            <DropdownMenuItem>Edit {row.original.name}</DropdownMenuItem>
-            <DropdownMenuItem>Delete</DropdownMenuItem>
-          </DropdownMenuGroup>
-        )}
-      />
+      <div className="flex h-72 flex-col">
+        <DataTable
+          stickyHeader
+          columns={workloadColumns}
+          data={pageItems}
+          enableColumnResizing
+          enableColumnReordering
+          rowSelection={rowSelection}
+          onRowSelectionChange={setRowSelection}
+          renderRowActions={(row) => (
+            <DropdownMenuGroup>
+              <DropdownMenuItem>Edit {row.original.name}</DropdownMenuItem>
+              <DropdownMenuItem>Delete</DropdownMenuItem>
+            </DropdownMenuGroup>
+          )}
+        />
+      </div>
       <div className="flex items-center justify-end gap-2">
         <span className="text-sm font-medium">
           Page {pageIndex + 1} of {pageCount}
@@ -746,10 +752,11 @@ function CoreCapabilitiesWithGroupedHeadersDemo() {
         </Button>
       </DataTableBulkActionsBar>
       <div
-        className="max-h-96 overflow-auto"
+        className="flex h-96 flex-col"
         data-testid="infinite-scroll-pane-grouped"
       >
         <DataTable
+          stickyHeader
           columns={workloadGroupedColumns}
           data={items}
           enableColumnResizing
@@ -783,7 +790,11 @@ export const CoreCapabilitiesWithGroupedHeaders: Story = {
   play: async ({ canvasElement }) => {
     if (!navigator.webdriver) return;
     const canvas = within(canvasElement);
-    const pane = await canvas.findByTestId('infinite-scroll-pane-grouped');
+    const frame = await canvas.findByTestId('infinite-scroll-pane-grouped');
+    const pane = frame.querySelector<HTMLElement>(
+      '[data-slot="table-container"]'
+    );
+    if (!pane) return;
     await waitFor(
       () => {
         pane.scrollTop = pane.scrollHeight;
@@ -813,6 +824,43 @@ export const GroupedHeadersCompact: Story = {
             <DropdownMenuItem>Delete</DropdownMenuItem>
           </DropdownMenuGroup>
         )}
+      />
+    </div>
+  ),
+};
+
+/* ---- Sticky header (bounded parent, many rows) ---- */
+
+const manyPayments: Payment[] = Array.from({ length: 60 }, (_, i) => ({
+  id: `p${i + 1}`,
+  amount: ((i * 137) % 900) + 10,
+  status: (['success', 'processing', 'pending', 'failed'] as const)[i % 4],
+  email: `user${i + 1}@example.com`,
+}));
+
+// The grid fills a fixed-height flex parent, so the header pins while the rows
+// scroll inside it.
+export const StickyHeader: Story = {
+  render: () => (
+    <div className="flex h-[320px] max-w-3xl flex-col">
+      <DataTable columns={columns} data={manyPayments} stickyHeader />
+    </div>
+  ),
+};
+
+// A pinned leaf column meets the pinned header row in the top-left corner, which
+// must stay above both the scrolling body and the unpinned header cells.
+const stickyPinnedColumns: ColumnDef<Payment>[] = columns.map((column) =>
+  column.id === 'select' ? { ...column, meta: { pin: 'left' } } : column
+);
+
+export const StickyHeaderWithPinnedColumn: Story = {
+  render: () => (
+    <div className="flex h-[320px] max-w-3xl flex-col">
+      <DataTable
+        columns={stickyPinnedColumns}
+        data={manyPayments}
+        stickyHeader
       />
     </div>
   ),

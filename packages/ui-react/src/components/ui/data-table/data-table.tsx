@@ -4,6 +4,7 @@ import {
   Fragment,
   type KeyboardEvent,
   type ReactNode,
+  type Ref,
   useEffect,
   useMemo,
   useRef,
@@ -156,6 +157,8 @@ export function getColumnWidth<TData>(
   return undefined;
 }
 
+const ACTION_COLUMN_ID = '__actions';
+
 function getHeaderStyle<TData>(
   header: Header<TData, unknown>,
   enableColumnResizing: boolean
@@ -240,6 +243,11 @@ export interface DataTableHeaderHints {
   reorder: DataTableHeaderHint;
   resize: DataTableHeaderHint;
 }
+
+// Sortable-header hover/press for a sticky header: a gradient over the opaque
+// fill (see the Table primitive), since background-color must stay the fill.
+const STICKY_HEADER_SORT_HOVER =
+  'transition-colors hover:bg-[image:linear-gradient(var(--ui-table-header-cell-color-hover),var(--ui-table-header-cell-color-hover))] active:bg-[image:linear-gradient(var(--ui-table-header-cell-color-active),var(--ui-table-header-cell-color-active))]';
 
 const DEFAULT_HEADER_HINTS: DataTableHeaderHints = {
   sort: { label: 'Sort column', action: 'Click' },
@@ -469,6 +477,16 @@ interface DataTableOwnProps<TData> {
    * no tooltip at all.
    */
   headerHints?: Partial<DataTableHeaderHints>;
+  /**
+   * Pin the header row while the body scrolls. The grid then fills the height
+   * its parent gives it, so the parent must be height-constrained; with no
+   * constraint nothing scrolls. Off by default.
+   */
+  stickyHeader?: boolean;
+  /** Ref to the scroll container (the element that scrolls). */
+  containerRef?: Ref<HTMLDivElement>;
+  /** Extra classes for the scroll container. */
+  containerClassName?: string;
 }
 
 export type DataTableProps<TData, TValue = unknown> = DataTableOwnProps<TData> &
@@ -515,6 +533,9 @@ export function DataTable<TData, TValue = unknown>({
   columnSearchPlaceholder,
   showAllColumnsLabel,
   noColumnsFoundLabel,
+  stickyHeader = false,
+  containerRef,
+  containerClassName,
   headerHints,
 }: DataTableProps<TData, TValue>) {
   const resolvedHeaderHints: DataTableHeaderHints = {
@@ -596,7 +617,7 @@ export function DataTable<TData, TValue = unknown>({
       showActionColumn
         ? [
             {
-              id: '__actions',
+              id: ACTION_COLUMN_ID,
               size: 48,
               enableSorting: false,
               enableHiding: false,
@@ -645,7 +666,7 @@ export function DataTable<TData, TValue = unknown>({
     onColumnSizingChange: handleColumnSizingChange,
     onColumnOrderChange: handleColumnOrderChange,
     initialState: showActionColumn
-      ? { columnPinning: { right: ['__actions'] } }
+      ? { columnPinning: { right: [ACTION_COLUMN_ID] } }
       : undefined,
     state: {
       sorting,
@@ -855,15 +876,30 @@ export function DataTable<TData, TValue = unknown>({
   // to `bg-background`). Non-idle states (selected/current/striped) already use
   // real opaque tokens and are safe to mirror as-is (see `rowBg` below).
   const headerPinnedBg = 'bg-background';
+  // A sticky header takes its opaque fill from the Table primitive instead, so
+  // pinned header cells must not override it with `bg-background`.
+  const headerCellPinnedClass = stickyHeader ? undefined : headerPinnedBg;
+  // The sticky Table draws each row divider as a box-shadow on every cell. A
+  // pinned cell's inline edge shadow would replace it, and under border-separate
+  // it renders as a hard vertical line beside the pinned column (under
+  // border-collapse it was effectively invisible), so it is dropped here.
+  const withoutEdgeShadow = (style: CSSProperties | undefined) =>
+    stickyHeader && style?.boxShadow
+      ? { ...style, boxShadow: undefined }
+      : style;
 
   return (
     <div
       className={cn(
         'rounded-md border border-[var(--ui-table-global-row-border-color)]',
+        stickyHeader && 'flex min-h-0 max-h-full flex-col',
         borderedClass
       )}
     >
       <Table
+        stickyHeader={stickyHeader}
+        containerRef={containerRef}
+        containerClassName={containerClassName}
         style={
           resizingEnabled ? { width: table.getCenterTotalSize() } : undefined
         }
@@ -906,7 +942,7 @@ export function DataTable<TData, TValue = unknown>({
                   ].filter((hint): hint is DataTableHeaderHint =>
                     Boolean(hint)
                   );
-                  if (header.column.id === '__actions') {
+                  if (header.column.id === ACTION_COLUMN_ID) {
                     if (groupIndex < headerGroups.length - 1) {
                       // Group-header rows carry no cog, but the pinned cell
                       // must still be present so the row scrolls horizontally
@@ -914,16 +950,20 @@ export function DataTable<TData, TValue = unknown>({
                       return (
                         <TableSettingsCell
                           key={header.id}
-                          style={getHeaderStyle(header, resizingEnabled)}
-                          className={headerPinnedBg}
+                          style={withoutEdgeShadow(
+                            getHeaderStyle(header, resizingEnabled)
+                          )}
+                          className={headerCellPinnedClass}
                         />
                       );
                     }
                     return (
                       <TableSettingsCell
                         key={header.id}
-                        style={getHeaderStyle(header, resizingEnabled)}
-                        className={headerPinnedBg}
+                        style={withoutEdgeShadow(
+                          getHeaderStyle(header, resizingEnabled)
+                        )}
+                        className={headerCellPinnedClass}
                       >
                         <DataTableViewOptions
                           table={table}
@@ -945,7 +985,9 @@ export function DataTable<TData, TValue = unknown>({
                   const headerCell = (
                     <TableHead
                       colSpan={header.colSpan}
-                      style={getHeaderStyle(header, resizingEnabled)}
+                      style={withoutEdgeShadow(
+                        getHeaderStyle(header, resizingEnabled)
+                      )}
                       draggable={
                         (canReorder && !isAnyColumnResizing) || undefined
                       }
@@ -980,14 +1022,16 @@ export function DataTable<TData, TValue = unknown>({
                         // otherwise tint them via native `:hover`.
                         canSort &&
                           !isAnyColumnResizing &&
-                          'transition-colors hover:bg-[var(--ui-table-header-cell-color-hover)] active:bg-[var(--ui-table-header-cell-color-active)]',
+                          (stickyHeader
+                            ? STICKY_HEADER_SORT_HOVER
+                            : 'transition-colors hover:bg-[var(--ui-table-header-cell-color-hover)] active:bg-[var(--ui-table-header-cell-color-active)]'),
                         canReorder &&
                           !isAnyColumnResizing &&
                           'cursor-grab select-none active:cursor-grabbing',
                         canReorder &&
                           draggedColumnId === header.column.id &&
                           'opacity-50',
-                        isPinned && headerPinnedBg
+                        isPinned && headerCellPinnedClass
                       )}
                     >
                       {typeof headerContent === 'string' &&
@@ -1063,7 +1107,13 @@ export function DataTable<TData, TValue = unknown>({
         <TableBody
           className={
             isInfiniteScroll && !skeleton && rows.length > 0 && isLoadingMore
-              ? '[&_tr:last-child]:border-b-[length:var(--ui-table-global-row-border-width)]'
+              ? cn(
+                  '[&_tr:last-child]:border-b-[length:var(--ui-table-global-row-border-width)]',
+                  // Sticky tables draw the divider as a cell shadow, which the
+                  // Table clears on its last row — restore it for the status row.
+                  stickyHeader &&
+                    '[&>tr:last-child>td]:[--table-cell-shadow:var(--table-cell-divider)]!'
+                )
               : undefined
           }
         >
@@ -1147,11 +1197,13 @@ export function DataTable<TData, TValue = unknown>({
                   >
                     {row.getVisibleCells().map((cell) => {
                       const isPinned = cell.column.getIsPinned();
-                      if (cell.column.id === '__actions') {
+                      if (cell.column.id === ACTION_COLUMN_ID) {
                         return (
                           <TableActionsCell
                             key={cell.id}
-                            style={getCellStyle(cell, resizingEnabled)}
+                            style={withoutEdgeShadow(
+                              getCellStyle(cell, resizingEnabled)
+                            )}
                             className={rowBg}
                             bulkSelectionActive={bulkSelectionActive}
                             onMouseEnter={
@@ -1189,7 +1241,9 @@ export function DataTable<TData, TValue = unknown>({
                         <TableCell
                           key={cell.id}
                           wrap={cell.column.columnDef.meta?.wrap}
-                          style={getCellStyle(cell, resizingEnabled)}
+                          style={withoutEdgeShadow(
+                            getCellStyle(cell, resizingEnabled)
+                          )}
                           className={cn(isPinned && rowBg)}
                         >
                           {flexRender(

@@ -84,6 +84,17 @@ from it too (see **Server-driven usage** below).
   `ColumnDef`. DataTable drives TanStack's native column-pinning and renders the
   column as `position: sticky` cells with an opaque row background. The built-in
   trailing settings/actions column is pinned right by default.
+- **Sticky header** — set `stickyHeader` (default `false`) to pin every header
+  row, as one block, while the body scrolls. The grid fills the height its
+  parent gives it, so the parent must be height-constrained (for example a
+  fixed-height flex column) or nothing scrolls. Header cells use an opaque fill
+  `var(--table-header-fill, var(--ui-background-surface-primary))`; set
+  `--table-header-fill` on the grid or an ancestor to override it. Sortable-header
+  hover/press tints (`--ui-table-header-cell-color-hover` / `-active`) layer over
+  that fill, and row dividers (`--ui-table-global-row-border-*`) are drawn as
+  cell box-shadows. Pinned columns do not draw their inline edge shadow in this
+  mode. `containerRef` and `containerClassName` are forwarded to the underlying
+  `Table`'s scroll container, which always carries `data-slot="table-container"`.
 - **Wrapping columns** — set `meta.wrap: true` on a `ColumnDef` to let that
   column's header and cell content drop the fixed row height and wrap onto
   multiple lines, mirroring the `Table` primitives' `wrap` prop.
@@ -121,6 +132,11 @@ const columns: ColumnDef<Payment>[] = [
 
 // Resizable, with the first column pinned left
 <DataTable columns={columns} data={payments} enableColumnResizing />;
+
+// Pinned header over a scrolling body — the parent must be height-constrained
+<div className="flex h-[320px] flex-col">
+  <DataTable columns={columns} data={payments} stickyHeader />
+</div>;
 ```
 
 For a toolbar + pagination, build a `table` with `useReactTable` and pass it to

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { createRef, useState } from 'react';
 import {
   type ColumnDef,
   type ColumnFiltersState,
@@ -2106,5 +2106,172 @@ describe('DataTable grouped headers', () => {
     expect(
       screen.getByRole('menuitemcheckbox', { name: 'Amount' })
     ).toHaveAttribute('aria-checked', 'false');
+  });
+});
+
+describe('DataTable stickyHeader', () => {
+  const pinnedColumns: ColumnDef<Row>[] = [
+    { accessorKey: 'email', header: 'Email', meta: { pin: 'left' } },
+    { accessorKey: 'amount', header: 'Amount' },
+  ];
+
+  function renderPinned(stickyHeader: boolean) {
+    return render(
+      <DataTable
+        columns={pinnedColumns}
+        data={data.slice(0, 2)}
+        stickyHeader={stickyHeader}
+        renderRowActions={() => <button>Edit</button>}
+      />
+    );
+  }
+
+  const scroller = (container: HTMLElement) =>
+    container.querySelector('[data-slot="table-container"]') as HTMLElement;
+
+  it('makes the outer wrapper a height-constrained flex column when sticky', () => {
+    const { container } = renderPinned(true);
+    expect(scroller(container).parentElement).toHaveClass(
+      'flex',
+      'min-h-0',
+      'max-h-full',
+      'flex-col'
+    );
+  });
+
+  it('adds no flex layout to the outer wrapper when not sticky', () => {
+    const { container } = renderPinned(false);
+    const wrapper = scroller(container).parentElement!;
+    for (const cls of ['flex', 'min-h-0', 'max-h-full', 'flex-col']) {
+      expect(wrapper).not.toHaveClass(cls);
+    }
+  });
+
+  it('drops the pinned edge box-shadow from header, body and action cells when sticky', async () => {
+    renderPinned(true);
+    await waitFor(() => {
+      expect(screen.getByText('Email').closest('th')!.style.position).toBe(
+        'sticky'
+      );
+    });
+    const pinnedHeader = screen.getByText('Email').closest('th')!;
+    const pinnedBody = screen.getByText('user1@example.com').closest('td')!;
+    const settings = screen
+      .getByRole('button', { name: 'Column settings' })
+      .closest('th')!;
+    const actions = screen
+      .getAllByRole('button', { name: 'Row actions' })[0]
+      .closest('td')!;
+    for (const el of [pinnedHeader, pinnedBody, settings, actions]) {
+      expect(el.style.position).toBe('sticky');
+      expect(el.style.boxShadow).toBe('');
+    }
+  });
+
+  it('keeps the pinned edge box-shadow when not sticky', async () => {
+    renderPinned(false);
+    await waitFor(() => {
+      expect(
+        screen.getByText('user1@example.com').closest('td')!.style.boxShadow
+      ).not.toBe('');
+    });
+    expect(screen.getByText('Email').closest('th')!.style.boxShadow).not.toBe(
+      ''
+    );
+  });
+
+  it('lets pinned header cells inherit the sticky fill instead of bg-background', async () => {
+    const sticky = renderPinned(true);
+    await waitFor(() => {
+      expect(screen.getByText('Email').closest('th')!.style.position).toBe(
+        'sticky'
+      );
+    });
+    expect(screen.getByText('Email').closest('th')).not.toHaveClass(
+      'bg-background'
+    );
+    expect(
+      screen.getByRole('button', { name: 'Column settings' }).closest('th')
+    ).not.toHaveClass('bg-background');
+    sticky.unmount();
+
+    renderPinned(false);
+    await waitFor(() => {
+      expect(screen.getByText('Email').closest('th')!.style.position).toBe(
+        'sticky'
+      );
+    });
+    expect(screen.getByText('Email').closest('th')).toHaveClass(
+      'bg-background'
+    );
+  });
+
+  it.each([true, false])(
+    'gives the action column a fixed 48px width (stickyHeader=%s)',
+    (stickyHeader) => {
+      renderPinned(stickyHeader);
+      const th = screen
+        .getByRole('button', { name: 'Column settings' })
+        .closest('th')!;
+      const td = screen
+        .getAllByRole('button', { name: 'Row actions' })[0]
+        .closest('td')!;
+      expect(th.style.width).toBe('48px');
+      expect(td.style.width).toBe('48px');
+    }
+  );
+
+  it('passes containerRef and containerClassName to the scroll container', () => {
+    const ref = createRef<HTMLDivElement>();
+    const { container } = render(
+      <DataTable
+        columns={columns}
+        data={data.slice(0, 2)}
+        stickyHeader
+        containerRef={ref}
+        containerClassName="custom-scroll"
+      />
+    );
+    const el = scroller(container);
+    expect(ref.current).toBe(el);
+    expect(el).toHaveClass('custom-scroll');
+  });
+
+  it('restores the last-row divider on the body while loading more', () => {
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const { container } = render(
+      <DataTable
+        columns={columns}
+        data={data.slice(0, 3)}
+        stickyHeader
+        paginationMode="infinite"
+        hasNextPage
+        isLoadingMore
+        onLoadMore={() => {}}
+      />
+    );
+    const tbody = container.querySelector('tbody')!;
+    expect(tbody.className).toContain(
+      '[&>tr:last-child>td]:[--table-cell-shadow:var(--table-cell-divider)]!'
+    );
+    vi.unstubAllGlobals();
+  });
+
+  it('does not add the divider restore when not sticky', () => {
+    vi.stubGlobal('IntersectionObserver', MockIntersectionObserver);
+    const { container } = render(
+      <DataTable
+        columns={columns}
+        data={data.slice(0, 3)}
+        paginationMode="infinite"
+        hasNextPage
+        isLoadingMore
+        onLoadMore={() => {}}
+      />
+    );
+    expect(container.querySelector('tbody')!.className).not.toContain(
+      '--table-cell-shadow'
+    );
+    vi.unstubAllGlobals();
   });
 });

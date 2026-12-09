@@ -421,6 +421,39 @@ Removing a `meta.pin` un-pins the column on the next render. Pinning is driven
 only for `DataTable`'s own instance — with an external `table`, pin columns
 yourself via `column.pin()`.
 
+### Sticky header
+
+`stickyHeader` pins the header while the rows scroll. Every header row pins as
+one block, so a grid with [grouped column headers](#grouped-column-headers) keeps
+its group labels and leaf labels visible together. It is off by default.
+
+```tsx
+<div className="flex h-[320px] flex-col">
+  <DataTable columns={columns} data={rows} stickyHeader />
+</div>
+```
+
+The grid fills the height its parent gives it, so **the parent must be
+height-constrained** — for example a fixed-height flex column, as above. With an
+unconstrained parent the grid grows to fit the rows and nothing scrolls.
+
+- Header cells use an opaque fill that defaults to
+  `--ui-background-surface-primary`; override it by setting `--table-header-fill`
+  on the grid or any ancestor. Sortable-header hover and press tints are layered
+  over that fill.
+- `containerRef` gives you the scrolling element and `containerClassName` adds
+  classes to it. The element always carries `data-slot="table-container"`, with
+  or without `stickyHeader`. Both are forwarded to the underlying
+  [`Table`](/components/table#sticky-header).
+- [Pinned columns](#sticky-pinned-and-wrapping-columns) keep working, but in
+  sticky mode they do not draw their inline edge shadow; the row divider is drawn
+  instead. The trailing settings/action column stays pinned.
+
+In Storybook, under `UI/DataTable`: `StickyHeader`,
+`StickyHeaderWithPinnedColumn`, and the `CoreCapabilities`,
+`CoreCapabilitiesWithPagination` and `CoreCapabilitiesWithGroupedHeaders`
+stories, which also use `stickyHeader`.
+
 ### Row expansion
 
 `getRowCanExpand` marks which rows can expand, `renderExpandedRow` renders the

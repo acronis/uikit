@@ -2,7 +2,8 @@
 
 Displays rows and columns of data. Composable from native table parts, with
 sortable column headers, a selected row state, wrappable cells, fixed-width
-leading selection and trailing actions/settings cells, and — as
+leading selection and trailing actions/settings cells, an opt-in sticky header
+for scrolling bodies, and — as
 TanStack-independent companions — a pagination bar and a show/hide-columns
 menu. Two headless hooks (`useSortState`, `useTableUrlState`) supply optional
 sort and URL-synced state.
@@ -36,7 +37,7 @@ sort and URL-synced state.
 
 | Part                | Element   | Purpose                                                                                                                                                                                   |
 | ------------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Table`             | `table`   | The table, in a horizontally scrollable container.                                                                                                                                        |
+| `Table`             | `table`   | The table, in a scrollable container (`data-slot="table-container"`); `stickyHeader` pins the header.                                                                                     |
 | `TableHeader`       | `thead`   | Column-header section.                                                                                                                                                                    |
 | `TableBody`         | `tbody`   | Data rows section.                                                                                                                                                                        |
 | `TableFooter`       | `tfoot`   | Summary section with a top divider.                                                                                                                                                       |
@@ -49,6 +50,27 @@ sort and URL-synced state.
 | `TableCaption`      | `caption` | Optional caption below the table.                                                                                                                                                         |
 | `TablePagination`   | `div`     | Plain-prop pagination bar (no TanStack dependency).                                                                                                                                       |
 | `TableViewOptions`  | `div`     | Searchable, internally scrolling show/hide-columns dropdown. Optional `category` values create labelled sections with per-category Show all actions; `iconOnly` fits `TableSettingsCell`. |
+
+## Sticky header
+
+`Table` takes an opt-in `stickyHeader` (default `false`) that pins the whole
+`thead` to the top of the scroll container while the body scrolls.
+
+- The container takes the height its parent gives it, so the parent must be
+  height-constrained (for example a fixed-height flex column). With no
+  constraint nothing scrolls.
+- Every header row pins as one block, so multi-row (grouped) headers stay
+  together. A `TableHead` used as a row header inside `tbody` is not pinned.
+- Header cells use an opaque fill, `var(--table-header-fill,
+var(--ui-background-surface-primary))`. Set `--table-header-fill` on the table or
+  an ancestor to override it. Sortable-header hover/press tints
+  (`--ui-table-header-cell-color-hover` / `-active`) layer over that fill.
+- Row dividers (`--ui-table-global-row-border-*`) are drawn as inset box-shadows
+  instead of collapsed borders: the last body row has no divider, `TableFooter`
+  cells draw a top divider, and cell corners are square.
+- `containerRef` (a ref to the scroll container) and `containerClassName` (extra
+  container classes) are the integration hooks. The container always carries
+  `data-slot="table-container"`, sticky or not.
 
 ## Hooks
 

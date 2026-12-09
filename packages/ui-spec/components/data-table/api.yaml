@@ -212,6 +212,23 @@ contract:
         (`sort` / `reorder` / `resize`). Merged over the defaults, so any subset
         can be overridden to localize; a column with no capability shows no
         tooltip at all.
+    - name: stickyHeader
+      type: boolean
+      required: false
+      default: 'false'
+      description: >-
+        Pin the header row while the body scrolls. The grid then fills the
+        height its parent gives it, so the parent must be height-constrained
+        (e.g. a flex column with a fixed height); with no constraint nothing
+        scrolls.
+    - name: containerRef
+      type: 'Ref<HTMLDivElement>'
+      required: false
+      description: Ref to the scroll container (the element that scrolls).
+    - name: containerClassName
+      type: string
+      required: false
+      description: Extra classes for the scroll container.
     - name: bulkSelectionActive
       type: boolean
       required: false

@@ -29,29 +29,108 @@ import { cn } from '@/lib/utils';
 // --ui-table-data-gap describe that content's own insets, not a part contract,
 // so no wrapper part is invented for them here.
 
-const Table = React.forwardRef<
-  HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div className="relative w-full overflow-auto">
-    <table
-      ref={ref}
-      className={cn(
-        'w-full caption-bottom border-collapse text-sm text-[var(--ui-table-data-value-color-idle)]',
-        className
-      )}
-      {...props}
-    />
-  </div>
-));
+export interface TableProps extends React.HTMLAttributes<HTMLTableElement> {
+  /**
+   * Pin the header row to the top of the scroll container while the body
+   * scrolls. The container then takes the height its parent gives it, so the
+   * parent must be height-constrained (e.g. a flex column with a fixed height);
+   * with no constraint nothing scrolls. Off by default.
+   */
+  stickyHeader?: boolean;
+  /** Ref to the scroll container (the element that scrolls), e.g. as an observer root. */
+  containerRef?: React.Ref<HTMLDivElement>;
+  /** Extra classes for the scroll container. */
+  containerClassName?: string;
+}
+
+// Table-level sticky state is read by TableHeader, which then tells its header
+// cells they are pinned. Cells read the header context rather than the table
+// one so a TableHead used as a row header in <tbody> is never pinned.
+const TableStickyContext = React.createContext(false);
+const TableHeaderStickyContext = React.createContext(false);
+
+// Row dividers under border-collapse don't travel with a sticky header, so a
+// sticky table switches to border-separate and draws each row's bottom edge as
+// an inset box-shadow on its cells. The shadow goes through a custom property so
+// the last body row can clear it (and the footer can draw it on top instead)
+// without a per-cell class. Cell corners are squared too: the divider is a
+// box-shadow, so it would curve with any border-radius on the cell.
+// Written out in full (no interpolation) so Tailwind's source scan sees them.
+const STICKY_TABLE_CLASS = [
+  '[--table-cell-divider:inset_0_calc(var(--ui-table-global-row-border-width)*-1)_0_0_var(--ui-table-global-row-border-color)]',
+  '[--table-cell-shadow:var(--table-cell-divider)]',
+  '[&_th]:[box-shadow:var(--table-cell-shadow)]',
+  '[&_td]:[box-shadow:var(--table-cell-shadow)]',
+  '[&_tbody>tr:last-child>td]:[--table-cell-shadow:inset_0_0_0_0_transparent]',
+  '[&_tfoot_th]:[--table-cell-shadow:inset_0_var(--ui-table-global-row-border-width)_0_0_var(--ui-table-global-row-border-color)]',
+  '[&_tfoot_td]:[--table-cell-shadow:inset_0_var(--ui-table-global-row-border-width)_0_0_var(--ui-table-global-row-border-color)]',
+  '[&_th]:rounded-none',
+  '[&_td]:rounded-none',
+].join(' ');
+
+const STICKY_HEADER_CELL_FILL =
+  'bg-[var(--table-header-fill,var(--ui-background-surface-primary))]';
+
+// Layered as a gradient over the opaque fill, never as background-color, so the
+// header stays opaque while the body scrolls underneath it.
+const STICKY_HEADER_CELL_HOVER =
+  'hover:bg-[image:linear-gradient(var(--ui-table-header-cell-color-hover),var(--ui-table-header-cell-color-hover))] active:bg-[image:linear-gradient(var(--ui-table-header-cell-color-active),var(--ui-table-header-cell-color-active))]';
+
+const Table = React.forwardRef<HTMLTableElement, TableProps>(
+  (
+    {
+      className,
+      stickyHeader = false,
+      containerRef,
+      containerClassName,
+      ...props
+    },
+    ref
+  ) => (
+    <TableStickyContext.Provider value={stickyHeader}>
+      <div
+        ref={containerRef}
+        data-slot="table-container"
+        className={cn(
+          'relative w-full overflow-auto',
+          stickyHeader && 'flex-1 min-h-0',
+          containerClassName
+        )}
+      >
+        <table
+          ref={ref}
+          className={cn(
+            'w-full caption-bottom',
+            stickyHeader
+              ? 'border-separate border-spacing-0'
+              : 'border-collapse',
+            'text-sm text-[var(--ui-table-data-value-color-idle)]',
+            stickyHeader && STICKY_TABLE_CLASS,
+            className
+          )}
+          {...props}
+        />
+      </div>
+    </TableStickyContext.Provider>
+  )
+);
 Table.displayName = 'Table';
 
 const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn(className)} {...props} />
-));
+>(({ className, ...props }, ref) => {
+  const stickyHeader = React.useContext(TableStickyContext);
+  return (
+    <TableHeaderStickyContext.Provider value={stickyHeader}>
+      <thead
+        ref={ref}
+        className={cn(stickyHeader && 'sticky top-0 z-20', className)}
+        {...props}
+      />
+    </TableHeaderStickyContext.Provider>
+  );
+});
 TableHeader.displayName = 'TableHeader';
 
 const TableBody = React.forwardRef<
@@ -165,45 +244,58 @@ const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
       ...props
     },
     ref
-  ) => (
-    <th
-      ref={ref}
-      aria-sort={
-        sortDirection === 'asc'
-          ? 'ascending'
-          : sortDirection === 'desc'
-            ? 'descending'
-            : sortable
-              ? 'none'
-              : undefined
-      }
-      className={cn(
-        'px-[var(--ui-table-global-cell-padding-x)] py-[var(--ui-table-global-cell-padding-y)] text-start align-middle text-sm font-semibold leading-6 text-[var(--ui-table-header-label-color)] bg-[var(--ui-table-header-cell-color-idle)] [&:has([role=checkbox])]:pe-0',
-        wrap
-          ? 'whitespace-normal'
-          : 'h-[var(--ui-table-global-cell-min-height)]',
-        // Per the design, a sortable header tints the whole cell on hover/press
-        // and draws the focus ring on the cell, not on the inner control.
-        sortable &&
-          'cursor-pointer rounded-sm transition-colors hover:bg-[var(--ui-table-header-cell-color-hover)] active:bg-[var(--ui-table-header-cell-color-active)] has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-[var(--ui-focus-primary)]',
-        className
-      )}
-      {...props}
-    >
-      {sortable ? (
-        <button
-          type="button"
-          onClick={onSort}
-          className="flex w-full cursor-pointer items-center gap-[var(--ui-table-header-gap)] text-start outline-none"
-        >
-          {children}
-          <SortIcon direction={sortDirection} />
-        </button>
-      ) : (
-        children
-      )}
-    </th>
-  )
+  ) => {
+    const stickyHeader = React.useContext(TableHeaderStickyContext);
+    return (
+      <th
+        ref={ref}
+        aria-sort={
+          sortDirection === 'asc'
+            ? 'ascending'
+            : sortDirection === 'desc'
+              ? 'descending'
+              : sortable
+                ? 'none'
+                : undefined
+        }
+        className={cn(
+          'px-[var(--ui-table-global-cell-padding-x)] py-[var(--ui-table-global-cell-padding-y)] text-start align-middle text-sm font-semibold leading-6 text-[var(--ui-table-header-label-color)]',
+          stickyHeader
+            ? STICKY_HEADER_CELL_FILL
+            : 'bg-[var(--ui-table-header-cell-color-idle)]',
+          '[&:has([role=checkbox])]:pe-0',
+          wrap
+            ? 'whitespace-normal'
+            : 'h-[var(--ui-table-global-cell-min-height)]',
+          // Per the design, a sortable header tints the whole cell on hover/press
+          // and draws the focus ring on the cell, not on the inner control.
+          sortable &&
+            cn(
+              'cursor-pointer rounded-sm transition-colors',
+              stickyHeader
+                ? STICKY_HEADER_CELL_HOVER
+                : 'hover:bg-[var(--ui-table-header-cell-color-hover)] active:bg-[var(--ui-table-header-cell-color-active)]',
+              'has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-[var(--ui-focus-primary)]'
+            ),
+          className
+        )}
+        {...props}
+      >
+        {sortable ? (
+          <button
+            type="button"
+            onClick={onSort}
+            className="flex w-full cursor-pointer items-center gap-[var(--ui-table-header-gap)] text-start outline-none"
+          >
+            {children}
+            <SortIcon direction={sortDirection} />
+          </button>
+        ) : (
+          children
+        )}
+      </th>
+    );
+  }
 );
 TableHead.displayName = 'TableHead';
 
@@ -251,13 +343,16 @@ const TableSelectCell = React.forwardRef<
   TableSelectCellProps
 >(({ className, header, ...props }, ref) => {
   const Comp = header ? 'th' : 'td';
+  const stickyHeader = React.useContext(TableHeaderStickyContext);
   return (
     <Comp
       ref={ref}
       className={cn(
         'w-8 h-[var(--ui-table-global-cell-min-height)] ps-[var(--ui-table-global-cell-padding-x)] py-[var(--ui-table-global-cell-padding-y)] align-middle transition-colors',
         header
-          ? 'bg-[var(--ui-table-header-cell-color-idle)]'
+          ? stickyHeader
+            ? STICKY_HEADER_CELL_FILL
+            : 'bg-[var(--ui-table-header-cell-color-idle)]'
           : 'bg-[var(--ui-table-data-cell-color-idle)]',
         className
       )}
@@ -313,16 +408,23 @@ TableActionsCell.displayName = 'TableActionsCell';
 const TableSettingsCell = React.forwardRef<
   HTMLTableCellElement,
   React.ThHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
-  <th
-    ref={ref}
-    className={cn(
-      'w-12 h-[var(--ui-table-global-cell-min-height)] px-[var(--ui-table-global-cell-padding-x)] text-end align-middle rounded-sm transition-colors bg-[var(--ui-table-header-cell-color-idle)] hover:bg-[var(--ui-table-header-cell-color-hover)] active:bg-[var(--ui-table-header-cell-color-active)] has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-[var(--ui-focus-primary)]',
-      className
-    )}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const stickyHeader = React.useContext(TableHeaderStickyContext);
+  return (
+    <th
+      ref={ref}
+      className={cn(
+        'w-12 h-[var(--ui-table-global-cell-min-height)] px-[var(--ui-table-global-cell-padding-x)] text-end align-middle rounded-sm transition-colors',
+        stickyHeader
+          ? cn(STICKY_HEADER_CELL_FILL, STICKY_HEADER_CELL_HOVER)
+          : 'bg-[var(--ui-table-header-cell-color-idle)] hover:bg-[var(--ui-table-header-cell-color-hover)] active:bg-[var(--ui-table-header-cell-color-active)]',
+        'has-[:focus-visible]:ring-[3px] has-[:focus-visible]:ring-inset has-[:focus-visible]:ring-[var(--ui-focus-primary)]',
+        className
+      )}
+      {...props}
+    />
+  );
+});
 TableSettingsCell.displayName = 'TableSettingsCell';
 
 const TableCaption = React.forwardRef<
