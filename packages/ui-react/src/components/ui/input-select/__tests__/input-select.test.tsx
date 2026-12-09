@@ -21,7 +21,12 @@ import {
   type InputSelectItemProps,
 } from '../input-select';
 
-function Field(props: React.ComponentProps<typeof InputSelect>) {
+const popupShadowClass = 'shadow-(--input-select-popup-shadow)';
+
+function Field({
+  contentClassName,
+  ...props
+}: React.ComponentProps<typeof InputSelect> & { contentClassName?: string }) {
   return (
     <InputSelect items={{ apple: 'Apple', banana: 'Banana' }} {...props}>
       <InputSelectField>
@@ -31,7 +36,7 @@ function Field(props: React.ComponentProps<typeof InputSelect>) {
         </InputSelectTrigger>
         <InputSelectDescription>Pick one</InputSelectDescription>
       </InputSelectField>
-      <InputSelectContent>
+      <InputSelectContent className={contentClassName}>
         <InputSelectItem value="apple">Apple</InputSelectItem>
         <InputSelectItem value="banana">Banana</InputSelectItem>
       </InputSelectContent>
@@ -576,10 +581,30 @@ describe('InputSelect', () => {
     const popup = screen.getByRole('listbox');
     expect(popup).toHaveClass(
       'bg-[var(--ui-input-select-dropdown-container-color)]',
-      'shadow-md',
+      popupShadowClass,
       'w-[var(--anchor-width)]',
       'max-w-[var(--available-width)]'
     );
+    expect(popup).not.toHaveClass('shadow-md');
+  });
+
+  it('retains the default shadow geometry with a caller-provided shadow color', async () => {
+    const shadowColor = 'shadow-[color:var(--ui-focus-primary)]';
+    render(<Field contentClassName={shadowColor} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Fruit' }));
+    expect(screen.getByRole('listbox')).toHaveClass(
+      popupShadowClass,
+      shadowColor
+    );
+  });
+
+  it('replaces the default shadow geometry with a caller-provided shadow', async () => {
+    const customShadow = 'shadow-[0_1px_2px_black]';
+    render(<Field contentClassName={customShadow} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Fruit' }));
+    const popup = screen.getByRole('listbox');
+    expect(popup).toHaveClass(customShadow);
+    expect(popup).not.toHaveClass(popupShadowClass);
   });
 
   it('renders the dropdown with popover tokens and no shadow when isPopoverStyled', async () => {
@@ -604,7 +629,7 @@ describe('InputSelect', () => {
       'bg-[var(--ui-input-select-dropdown-container-color)]'
     );
     expect(popup).not.toHaveClass('shadow-md');
-    expect(popup).not.toHaveClass('shadow-[var(--ui-shadow-md)]');
+    expect(popup).not.toHaveClass(popupShadowClass);
   });
 
   it('forwards className to the field wrapper', () => {

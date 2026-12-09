@@ -58,6 +58,11 @@ tokens:
   - { name: --ui-input-select-error-error-msg-color, affects: error }
 
   # ── Dropdown popup ──
+  - {
+      name: --ui-shadow-md,
+      affects: popup,
+      description: Default dropdown shadow,
+    }
   - { name: --ui-input-select-dropdown-container-color, affects: popup }
   - { name: --ui-input-select-dropdown-container-border-color, affects: popup }
   - { name: --ui-input-select-dropdown-container-border-radius, affects: popup }

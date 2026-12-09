@@ -195,6 +195,72 @@ export const Open: Story = {
   ),
 };
 
+export const PopupShadowOverrides: Story = {
+  // Computed styles cover the overrides. The Open story covers the default
+  // popup's appearance in both themes.
+  parameters: { snapshot: { skip: true } },
+  render: () => (
+    <>
+      {[
+        { label: 'Default shadow', className: undefined },
+        {
+          label: 'Custom shadow color',
+          className: 'shadow-[color:var(--ui-focus-primary)]',
+        },
+        {
+          label: 'Custom shadow size',
+          className: 'shadow-[0_1px_2px_black]',
+        },
+      ].map(({ label, className }) => (
+        <InputSelect key={label} items={fruitItems}>
+          <InputSelectTrigger aria-label={label}>
+            <InputSelectValue placeholder={label} />
+          </InputSelectTrigger>
+          <InputSelectContent className={className}>
+            {fruits}
+          </InputSelectContent>
+        </InputSelect>
+      ))}
+      <span
+        hidden
+        data-testid="theme-shadow"
+        className="[box-shadow:var(--ui-shadow-md)]"
+      />
+      <span
+        hidden
+        data-testid="colored-shadow"
+        className="shadow-[0_16px_32px_0_black] shadow-[color:var(--ui-focus-primary)]"
+      />
+      <span
+        hidden
+        data-testid="custom-shadow"
+        className="shadow-[0_1px_2px_black]"
+      />
+    </>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    for (const [label, reference] of [
+      ['Default shadow', 'theme-shadow'],
+      ['Custom shadow color', 'colored-shadow'],
+      ['Custom shadow size', 'custom-shadow'],
+    ]) {
+      await userEvent.click(canvas.getByRole('combobox', { name: label }));
+      const popup = await body.findByRole('listbox');
+      const expected = getComputedStyle(
+        canvas.getByTestId(reference)
+      ).boxShadow;
+      expect(expected).not.toBe('none');
+      expect(getComputedStyle(popup).boxShadow.endsWith(expected)).toBe(true);
+      await userEvent.keyboard('{Escape}');
+      await waitFor(() =>
+        expect(body.queryByRole('listbox')).not.toBeInTheDocument()
+      );
+    }
+  },
+};
+
 export const RolePicker: Story = {
   parameters: { docs: { source: { type: 'dynamic', excludeDecorators: true } } },
   args: { defaultOpen: true, defaultValue: 'read-only' },
@@ -871,7 +937,7 @@ export const EnforcedPlacement: Story = {
 
 // Renders the dropdown with `PopoverContent`'s chrome (`--ui-popover-container-*`
 // tokens, no shadow, fade/zoom/slide animation) instead of the default
-// `--ui-input-select-dropdown-container-*` tokens + static `shadow-md`.
+// `--ui-input-select-dropdown-container-*` tokens and `--ui-shadow-md`.
 // animationDelay lets the open transition settle before the screenshot.
 export const PopoverStyled: Story = {
   args: { defaultOpen: true },
