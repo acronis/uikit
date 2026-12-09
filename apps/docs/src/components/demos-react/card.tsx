@@ -7,6 +7,7 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
+  CardSection,
 } from '@acronis-platform/ui-react';
 
 export function CardDemo() {
@@ -19,10 +20,15 @@ export function CardDemo() {
         isSwitchable
         defaultSwitchChecked
       />
-      <CardContent>
-        <p className="text-sm">
-          All 24 workloads are protected and up to date.
-        </p>
+      <CardContent className="px-0">
+        <CardSection
+          variant="slot"
+          content={
+            <p className="text-sm">
+              All 24 workloads are protected and up to date.
+            </p>
+          }
+        />
       </CardContent>
       <CardFooter className="gap-2">
         <Button>View report</Button>
@@ -50,11 +56,16 @@ export function CardCollapsibleDemo() {
               collapseLabel="Toggle backup policy"
             />
             <AccordionContainer.Content>
-              <CardContent>
-                <p className="text-sm">
-                  Collapse the card to hide the content while keeping the
-                  header visible.
-                </p>
+              <CardContent className="px-0">
+                <CardSection
+                  variant="slot"
+                  content={
+                    <p className="text-sm">
+                      Collapse the card to hide the content while keeping the
+                      header visible.
+                    </p>
+                  }
+                />
               </CardContent>
             </AccordionContainer.Content>
           </>
