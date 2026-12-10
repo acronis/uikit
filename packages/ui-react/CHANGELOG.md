@@ -1,5 +1,13 @@
 # @acronis-platform/ui-react
 
+## 7.2.0
+
+### Minor Changes
+
+- [#808](https://github.com/acronis/uikit/pull/808) [`db81683`](https://github.com/acronis/uikit/commit/db816836e96e92cae2e3f217b33cbac49fd9569a) Thanks [@madjorr](https://github.com/madjorr)! - feat(table): add opt-in stickyHeader to Table and DataTable
+  - `Table` and `DataTable` accept `stickyHeader` (default `false`), `containerRef` and `containerClassName`. With `stickyHeader` the whole header pins while the body scrolls; the parent must be height-constrained, otherwise nothing scrolls. The header fill can be overridden with `--table-header-fill`.
+  - The `Table` scroll container always carries `data-slot="table-container"`, with or without `stickyHeader`.
+
 ## 7.1.0
 
 ### Minor Changes
