@@ -53,7 +53,7 @@ built on these same primitives.
 
 | Export              | Purpose                                                                                  |
 | ------------------- | ---------------------------------------------------------------------------------------- |
-| `Table`             | The `<table>`, inside a horizontally scrollable container.                               |
+| `Table`             | The `<table>`, inside a scrollable container (`data-slot="table-container"`).            |
 | `TableHeader`       | `<thead>` — holds column-header rows.                                                    |
 | `TableBody`         | `<tbody>` — holds data rows.                                                             |
 | `TableFooter`       | `<tfoot>` — summary rows, with a top divider.                                            |
@@ -227,6 +227,52 @@ multi-line content:
 </TableRow>
 ```
 
+### Sticky header
+
+`stickyHeader` pins the whole `<thead>` to the top of the scroll container while
+the body scrolls. A header with several rows (group labels over leaf labels)
+pins as one block. A `TableHead` used as a row header inside `<tbody>` is **not**
+pinned. It is off by default.
+
+```tsx
+<div className="flex h-[320px] flex-col">
+  <Table stickyHeader>
+    <TableHeader>
+      <TableRow>
+        <TableHead>Invoice</TableHead>
+        <TableHead className="text-end">Amount</TableHead>
+      </TableRow>
+    </TableHeader>
+    <TableBody>{rows}</TableBody>
+  </Table>
+</div>
+```
+
+The scroll container takes the height its parent gives it (`flex-1 min-h-0`), so
+**the parent must be height-constrained** — for example a fixed-height flex
+column, as above. With an unconstrained parent the container simply grows to fit
+the rows and nothing scrolls.
+
+Things to know in sticky mode:
+
+- Header cells use an opaque fill so rows do not show through while scrolling.
+  It defaults to `--ui-background-surface-primary`; override it by setting
+  `--table-header-fill` on the table or any ancestor. Hover and press tints on
+  sortable headers (`--ui-table-header-cell-color-hover` / `-active`) are
+  layered over that fill.
+- The table switches from `border-collapse` to `border-separate` with zero
+  spacing, and row dividers are drawn as inset box-shadows
+  (`--ui-table-global-row-border-*`). The last body row has no divider, `TableFooter`
+  cells draw a divider on their top edge, and cell corners are square.
+- `containerRef` gives you the scrolling element (for example as an
+  `IntersectionObserver` root), and `containerClassName` adds classes to it. The
+  scroll container always carries `data-slot="table-container"`, with or without
+  `stickyHeader`, so it can be targeted from CSS or tests.
+
+In Storybook, under `UI/Table`: `ScrollableBody` (a pinned header over a paged,
+scrolling body), `StickyGroupedHeader` (a two-row header pinned as one block)
+and `StickyGroupedRows` (grouped label rows under a pinned header).
+
 ### Pagination
 
 `TablePagination` is fully controlled — it renders from plain props and never
@@ -346,6 +392,13 @@ encoding and a wiring example.
 
 ## API Reference
 
+### Table
+
+<AutoTypeTable
+  path="../../packages/ui-react/src/components/ui/table/table.tsx"
+  name="TableProps"
+/>
+
 ### TableHead
 
 <AutoTypeTable
@@ -381,9 +434,9 @@ encoding and a wiring example.
   name="TableActionsCellProps"
 />
 
-`Table`, `TableHeader`, `TableBody`, `TableFooter`, and `TableCaption` accept the
-standard attributes of the element they render (`<table>`, `<thead>`, `<tbody>`,
-`<tfoot>`, `<caption>`). `TableSettingsCell` accepts the standard `<th>`
+`Table` (beyond the props above) and `TableHeader`, `TableBody`, `TableFooter`,
+and `TableCaption` accept the standard attributes of the element they render
+(`<table>`, `<thead>`, `<tbody>`, `<tfoot>`, `<caption>`). `TableSettingsCell` accepts the standard `<th>`
 attributes.
 
 ### TablePagination

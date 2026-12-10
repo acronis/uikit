@@ -1,4 +1,4 @@
-import { createRef, useState } from 'react';
+import { createRef, type Ref, useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -522,5 +522,122 @@ describe("row selection hides that row's actions", () => {
     // The row keeps its 4 cells so columns stay aligned across rows.
     const selectedRow = screen.getByLabelText('Select alpha').closest('tr');
     expect(selectedRow?.querySelectorAll('td')).toHaveLength(3);
+  });
+});
+
+describe('Table stickyHeader', () => {
+  function StickyTable({
+    sticky,
+    containerRef,
+    containerClassName,
+  }: {
+    sticky?: boolean;
+    containerRef?: Ref<HTMLDivElement>;
+    containerClassName?: string;
+  }) {
+    return (
+      <Table
+        stickyHeader={sticky}
+        containerRef={containerRef}
+        containerClassName={containerClassName}
+      >
+        <TableHeader>
+          <TableRow>
+            <TableSelectCell header>
+              <Checkbox aria-label="Select all" />
+            </TableSelectCell>
+            <TableHead sortable onSort={() => {}}>
+              Sortable
+            </TableHead>
+            <TableHead>Plain</TableHead>
+            <TableSettingsCell>cog</TableSettingsCell>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow>
+            <TableHead scope="row">Row header</TableHead>
+            <TableCell>a</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+  }
+
+  const container = () =>
+    document.querySelector('[data-slot="table-container"]') as HTMLElement;
+
+  it('renders the default wrapper and collapsed borders when not sticky', () => {
+    render(<StickyTable />);
+    expect(container()).toBeInTheDocument();
+    expect(container()).not.toHaveClass('flex-1');
+    expect(container()).not.toHaveClass('min-h-0');
+    expect(screen.getByRole('table')).toHaveClass('border-collapse');
+    expect(screen.getByRole('table')).not.toHaveClass('border-separate');
+    expect(screen.getAllByRole('rowgroup')[0]).not.toHaveClass('sticky');
+  });
+
+  it('fills the parent and switches to separate borders when sticky', () => {
+    render(<StickyTable sticky />);
+    expect(container()).toHaveClass('flex-1', 'min-h-0');
+    const table = screen.getByRole('table');
+    expect(table).toHaveClass('border-separate', 'border-spacing-0');
+    expect(table).not.toHaveClass('border-collapse');
+    expect(table.className).toContain('--table-cell-divider');
+    expect(table.className).toContain('--table-cell-shadow');
+  });
+
+  it('pins the thead and fills only header cells', () => {
+    render(<StickyTable sticky />);
+    expect(screen.getAllByRole('rowgroup')[0]).toHaveClass(
+      'sticky',
+      'top-0',
+      'z-20'
+    );
+    const bodyTh = screen.getByRole('rowheader', { name: 'Row header' });
+    expect(bodyTh.className).not.toContain('bg-[var(--table-header-fill');
+    expect(bodyTh.className).not.toContain('hover:bg-[image');
+    const headTh = screen.getByRole('columnheader', { name: 'Plain' });
+    expect(headTh.className).toContain('bg-[var(--table-header-fill');
+  });
+
+  it('forwards containerClassName and containerRef to the wrapper', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(<StickyTable containerRef={ref} containerClassName="custom-wrap" />);
+    expect(container()).toHaveClass('custom-wrap');
+    expect(ref.current).toBe(container());
+  });
+
+  it('gives header-mode select and settings cells the fill when sticky', () => {
+    render(<StickyTable sticky />);
+    const selectTh = screen.getByLabelText('Select all').closest('th')!;
+    const settingsTh = screen.getByText('cog').closest('th')!;
+    expect(selectTh.className).toContain('bg-[var(--table-header-fill');
+    expect(selectTh.className).not.toContain(
+      '--ui-table-header-cell-color-idle'
+    );
+    expect(settingsTh.className).toContain('bg-[var(--table-header-fill');
+    expect(settingsTh.className).toContain('hover:bg-[image');
+  });
+
+  it('keeps the idle header color on select and settings cells when not sticky', () => {
+    render(<StickyTable />);
+    const selectTh = screen.getByLabelText('Select all').closest('th')!;
+    const settingsTh = screen.getByText('cog').closest('th')!;
+    expect(selectTh.className).toContain(
+      'bg-[var(--ui-table-header-cell-color-idle)]'
+    );
+    expect(settingsTh.className).toContain(
+      'bg-[var(--ui-table-header-cell-color-idle)]'
+    );
+    expect(settingsTh.className).not.toContain('hover:bg-[image');
+  });
+
+  it('layers the sortable hover as a gradient when sticky', () => {
+    render(<StickyTable sticky />);
+    const th = screen.getByRole('columnheader', { name: 'Sortable' });
+    expect(th.className).toContain('hover:bg-[image');
+    expect(th.className).not.toContain(
+      'hover:bg-[var(--ui-table-header-cell-color-hover)]'
+    );
   });
 });

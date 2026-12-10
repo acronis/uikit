@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 
 // Curated prop surface for the docs `<AutoTypeTable>`. `DataTableProps` is generic
 // (`<TData, TValue>` with TanStack `ColumnDef` / `Row`) and a discriminated union
@@ -186,4 +186,15 @@ export interface DataTableProps {
   headerHints?: Partial<
     Record<'sort' | 'reorder' | 'resize', { label: string; action: string }>
   >;
+  /**
+   * Pin the header row while the body scrolls. The grid then fills the height
+   * its parent gives it, so the parent must be height-constrained (e.g. a flex
+   * column with a fixed height); with no constraint nothing scrolls. Off by
+   * default.
+   */
+  stickyHeader?: boolean;
+  /** Ref to the scroll container (the element that scrolls). */
+  containerRef?: Ref<HTMLDivElement>;
+  /** Extra classes for the scroll container. */
+  containerClassName?: string;
 }

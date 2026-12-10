@@ -3,7 +3,7 @@ component: Table
 
 schematic: |
   view-options:  [ ⚙ View ▾ ]   (show/hide columns dropdown, optional)
-  root: <table> (in a horizontally scrollable container)
+  root: <table> (in a scroll container, data-slot="table-container")
   +-----------------------------------------------------------------+
   | header: <thead>                                                 |
   |   row: <tr>                                                     |
@@ -35,8 +35,11 @@ root:
   element: table
   role: table
   description: >-
-    The `<table>` (wrapped in a `overflow-auto` container for horizontal scroll).
-    Text color comes from `--ui-table-data-value-color-idle`.
+    The `<table>`, wrapped in an `overflow-auto` scroll container
+    (`data-slot="table-container"`) that scrolls horizontally and vertically.
+    With `stickyHeader` the container takes the height its parent gives it and
+    the `<thead>` pins to its top while the body scrolls. Text color comes from
+    `--ui-table-data-value-color-idle`.
 
 parts:
   - id: header

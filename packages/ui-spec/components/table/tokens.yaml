@@ -125,3 +125,30 @@ tokens:
       Focus-visible ring, drawn on the enclosing cell or row rather than on the
       inner control — a sortable `head`, the `actions-cell` and `settings-cell`
       (all three via has-[:focus-visible]), and a focusable `row` itself.
+  - name: --ui-background-surface-primary
+    affects: head
+    description: >-
+      Opaque header fill in `stickyHeader` mode, via the component-local
+      `--table-header-fill` custom property
+      (`var(--table-header-fill, var(--ui-background-surface-primary))`) —
+      consumers may set `--table-header-fill` on an ancestor to override it.
+      Opaque so rows scrolling under the pinned header don't show through.
+  - name: --ui-table-global-row-border-width
+    affects: row
+    description: >-
+      Sticky mode — with `--ui-table-global-row-border-color`, builds the
+      component-local `--table-cell-divider` (an inset bottom `box-shadow`, since
+      borders don't travel with sticky cells under `border-separate`).
+      `--table-cell-shadow` is the per-cell shadow applied (defaults to the
+      divider; cleared on the last body row, a top divider in the footer).
+  - name: --ui-table-header-cell-color-hover
+    affects: head
+    description: >-
+      Sticky mode — hover tint of a sortable header, layered as a
+      `linear-gradient` background-image over the opaque fill (not as
+      background-color) so the header stays opaque.
+  - name: --ui-table-header-cell-color-active
+    affects: head
+    description: >-
+      Sticky mode — pressed tint of a sortable header, layered as a
+      `linear-gradient` background-image over the opaque fill.

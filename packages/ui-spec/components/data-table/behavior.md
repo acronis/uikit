@@ -252,6 +252,25 @@ Scenario: Sticky (pinned) columns
 ```
 
 ```gherkin
+Scenario: Sticky header
+  Given a DataTable with sticky-header = true inside a height-constrained parent
+  And more rows than fit
+  When the user scrolls the grid vertically
+  Then every header row stays pinned as one block, including grouped headers
+  And header cells stay opaque, filled with var(--table-header-fill, var(--ui-background-surface-primary))
+  And sortable-header hover/press tints layer over that fill
+  And pinned columns draw no inline edge shadow; the row divider is drawn instead
+  # With an unconstrained parent the grid grows to fit the rows and nothing scrolls.
+```
+
+```gherkin
+Scenario: Scroll container hooks
+  Given a DataTable with container-ref and/or container-class-name
+  Then they are forwarded to the Table's scroll container
+  And that container carries data-slot="table-container" with or without sticky-header
+```
+
+```gherkin
 Scenario: Wrapping columns
   Given a column with meta.wrap = true
   Then that column's header and cell content drop the fixed row height and wrap onto multiple lines

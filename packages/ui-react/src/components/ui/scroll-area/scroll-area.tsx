@@ -22,8 +22,8 @@ const ScrollBar = React.forwardRef<HTMLDivElement, ScrollBarProps>(
       data-slot="scroll-area-scrollbar"
       className={cn(
         // Above anything the scrolled content stacks. A scrollbar that content
-        // can paint over is not a scrollbar — sticky table headers stack to z-50,
-        // so the bar must sit above them inside the isolated root.
+        // can paint over is not a scrollbar — the sticky table header stacks at z-20,
+        // so the bar must sit above it inside the isolated root.
         'z-[60]',
         'flex touch-none select-none opacity-0 transition-opacity duration-150',
         // Revealed on hover/scroll; hidden at rest.

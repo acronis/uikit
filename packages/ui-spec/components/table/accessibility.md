@@ -28,6 +28,16 @@ headers natively. Use the parts as their elements intend.
 - A selected `TableRow` sets `data-state="selected"` for styling — pair it with
   the checkbox's checked state so the visual and programmatic states agree.
 
+## Sticky header
+
+`stickyHeader` is a visual change only: the `thead`, `th` and `td` elements and
+their roles stay native, so the semantics above are unchanged. The scroll
+container is a plain `div` with `data-slot="table-container"`; it adds no role
+or label, so name the table itself (caption or `aria-label`). Header cells fill
+with `--table-header-fill` (default `--ui-background-surface-primary`), so the
+header label color `--ui-table-header-label-color` is read against that fill
+when sticky; re-verify contrast if you override `--table-header-fill`.
+
 ## Pagination & view options
 
 - `TablePagination`'s page controls are icon buttons with explicit labels ("Go
@@ -47,6 +57,7 @@ headers natively. Use the parts as their elements intend.
 
 - Cell text uses `--ui-table-data-value-color-idle`, headers
   `--ui-table-header-label-color`, dividers `--ui-table-global-row-border-color`;
-  row hover/active use `--ui-table-data-row-color-{hover,active}`. These meet
+  row hover/active use `--ui-table-data-row-color-{hover,active}`; sortable-header
+  hover/press use `--ui-table-header-cell-color-{hover,active}`. These meet
   WCAG AA against the page surface in light and dark themes. Re-verify against
   the final palette once the design is confirmed ready for dev.

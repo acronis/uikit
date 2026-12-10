@@ -82,6 +82,56 @@ Scenario: Overflow scrolls horizontally
   Given a table wider than its container
   When it renders
   Then the wrapping container scrolls horizontally, keeping the page intact
+  And the container carries data-slot="table-container" (with or without sticky-header)
+```
+
+## Sticky header
+
+```gherkin
+Scenario: The header stays visible while the body scrolls
+  Given a Table with sticky-header = true inside a height-constrained parent
+  And more body rows than fit in the container
+  When the user scrolls the container vertically
+  Then the whole thead stays pinned to the top of the container
+  And a header with several rows pins as one block
+```
+
+```gherkin
+Scenario: Nothing scrolls without a height constraint
+  Given a Table with sticky-header = true whose parent has no constrained height
+  Then the container grows to fit the rows and the header has nothing to pin against
+```
+
+```gherkin
+Scenario: A row header in the body is not pinned
+  Given a Table with sticky-header = true
+  And a TableHead rendered inside tbody as a row header
+  When the body scrolls
+  Then that TableHead scrolls with its row
+```
+
+```gherkin
+Scenario: Pinned header cells stay opaque
+  Given a Table with sticky-header = true
+  Then header cells fill with var(--table-header-fill, var(--ui-background-surface-primary))
+  And body rows do not show through them while scrolling
+  When a sortable header is hovered or pressed
+  Then --ui-table-header-cell-color-hover / -active layer over the fill
+  And a consumer may override the fill by setting --table-header-fill
+```
+
+```gherkin
+Scenario: Dividers in sticky mode
+  Given a Table with sticky-header = true
+  Then row dividers (--ui-table-global-row-border-*) are inset box-shadows on the cells
+  And the last body row has no divider
+  And TableFooter cells draw the divider on their top edge
+```
+
+```gherkin
+Scenario: Reaching the scroll container
+  Given a Table with a container-ref and/or container-class-name
+  Then the ref resolves to, and the classes apply to, the scrolling container element
 ```
 
 ```gherkin

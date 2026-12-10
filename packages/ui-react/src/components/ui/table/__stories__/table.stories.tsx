@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
 import {
@@ -238,16 +238,9 @@ const SCROLL_ROWS: ScrollRow[] = Array.from({ length: TOTAL_ROWS }, (_, i) => ({
   size: ((i * 37) % 100) + 1,
 }));
 
-// A fixed-height, vertically scrolling table body — the header and pagination
-// stay put while the rows scroll underneath. `Table` already renders its own
-// `overflow-auto` wrapper (for horizontal scroll); nesting a SECOND
-// `overflow-auto`/`overflow-y-auto` div around it would give `position: sticky`
-// two candidate scrolling ancestors, and it locks onto the nearest one — that
-// inner, Table-owned wrapper, which never itself scrolls (it's sized to fit its
-// content) — so the header wouldn't stick. Instead, size and scroll Table's OWN
-// wrapper directly via a child-selector utility (`[&>div]:...`), so there's
-// only one scrolling ancestor. `sticky top-0` goes on each header CELL, not the
-// `<tr>` — browsers don't reliably support `position: sticky` on table rows.
+// A bounded, vertically scrolling body — the header stays pinned while the rows
+// scroll underneath. `stickyHeader` pins the whole header block, and the parent
+// is a flex column so the table's scroll container fills its fixed height.
 function ScrollableBodyDemo() {
   const [pageIndex, setPageIndex] = useState(0);
   const [pageSize, setPageSize] = useState(PAGE_SIZE);
@@ -259,16 +252,12 @@ function ScrollableBodyDemo() {
 
   return (
     <div className="w-[420px] space-y-4">
-      <div className="rounded-md border border-(--ui-table-global-row-border-color) [&>div]:max-h-[220px] [&>div]:overflow-y-auto">
-        <Table>
+      <div className="flex h-[220px] flex-col rounded-md border border-(--ui-table-global-row-border-color)">
+        <Table stickyHeader>
           <TableHeader>
             <TableRow>
-              <TableHead className="sticky top-0 z-10 bg-background">
-                Name
-              </TableHead>
-              <TableHead className="sticky top-0 z-10 bg-background text-end">
-                Size
-              </TableHead>
+              <TableHead>Name</TableHead>
+              <TableHead className="text-end">Size</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -298,6 +287,102 @@ function ScrollableBodyDemo() {
 
 export const ScrollableBody: Story = {
   render: () => <ScrollableBodyDemo />,
+};
+
+const GROUPED_ROWS = Array.from({ length: 40 }, (_, i) => ({
+  id: `service-${i + 1}`,
+  name: `Service ${i + 1}`,
+  cpu: ((i * 13) % 90) + 5,
+  memory: ((i * 29) % 80) + 10,
+  storage: ((i * 17) % 70) + 20,
+}));
+
+// A two-row header: the group label row and the leaf row pin together as one
+// block, so both stay visible while the body scrolls.
+function StickyGroupedHeaderDemo() {
+  return (
+    <div className="flex h-[260px] w-[560px] flex-col rounded-md border border-(--ui-table-global-row-border-color)">
+      <Table stickyHeader>
+        <TableHeader>
+          <TableRow>
+            <TableHead rowSpan={2}>Service</TableHead>
+            <TableHead colSpan={2} className="text-center">
+              Compute
+            </TableHead>
+            <TableHead rowSpan={2} className="text-end">
+              Storage (GB)
+            </TableHead>
+          </TableRow>
+          <TableRow>
+            <TableHead className="text-end">CPU (%)</TableHead>
+            <TableHead className="text-end">Memory (%)</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {GROUPED_ROWS.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell>{row.name}</TableCell>
+              <TableCell className="text-end">{row.cpu}</TableCell>
+              <TableCell className="text-end">{row.memory}</TableCell>
+              <TableCell className="text-end">{row.storage}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+export const StickyGroupedHeader: Story = {
+  render: () => <StickyGroupedHeaderDemo />,
+};
+
+const ROW_GROUPS = [
+  'Production',
+  'Staging',
+  'Development',
+  'Disaster recovery',
+];
+
+// Rows grouped under label rows that span the table. The header stays pinned
+// while the groups scroll, and each label row's divider still lines up with the
+// rows around it.
+function StickyGroupedRowsDemo() {
+  return (
+    <div className="flex h-[260px] w-[420px] flex-col rounded-md border border-(--ui-table-global-row-border-color)">
+      <Table stickyHeader>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Workload</TableHead>
+            <TableHead className="text-end">Size</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {ROW_GROUPS.map((group, groupIndex) => (
+            <Fragment key={group}>
+              <TableRow className="hover:bg-transparent">
+                <TableCell colSpan={2} className="font-semibold">
+                  {group}
+                </TableCell>
+              </TableRow>
+              {Array.from({ length: 6 }, (_, i) => (
+                <TableRow key={`${group}-${i}`}>
+                  <TableCell>{`${group} workload ${i + 1}`}</TableCell>
+                  <TableCell className="text-end">
+                    {(((groupIndex + 1) * 17 + i * 23) % 100) + 1}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </Fragment>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
+
+export const StickyGroupedRows: Story = {
+  render: () => <StickyGroupedRowsDemo />,
 };
 
 /**
