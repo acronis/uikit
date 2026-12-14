@@ -73,7 +73,7 @@ write`, npm is upgraded to a Trusted-Publishing-capable version, and each
 
 - **`release-token.yml` — token auth (manual; bootstrap / fallback).**
   Dispatched manually (`workflow_dispatch`). Publishes an explicit, fixed list
-  of packages with a static automation token (`NPM_PUBLISH_TOKEN_2`) and a
+  of packages with a static automation token (`NPMJS_TOKEN`) and a
   per-package skip-if-already-published guard, so it is safe to re-run. Use it
   for a package's **first-ever publish** — OIDC Trusted Publishing cannot
   bootstrap a package that doesn't exist on npm yet — or if OIDC config is
