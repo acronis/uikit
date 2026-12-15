@@ -14,12 +14,12 @@ tokens:
   - {
       name: --ui-background-surface-secondary,
       affects: root,
-      description: Panel surface (bridged as `bg-muted`),
+      description: Panel and context header surface (bridged as `bg-muted`),
     }
   - {
       name: --ui-background-surface-primary,
       affects: header,
-      description: Header / footer bar surface (bridged as `bg-background`),
+      description: Default header / footer bar surface (bridged as `bg-background`),
     }
   - {
       name: --ui-text-on-surface-primary,
@@ -39,5 +39,5 @@ tokens:
   - {
       name: --ui-focus-primary,
       affects: close,
-      description: Focus-visible ring on the close button,
+      description: Focus-visible ring on the close button and resize handle,
     }

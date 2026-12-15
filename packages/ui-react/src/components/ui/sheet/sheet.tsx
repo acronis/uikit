@@ -5,6 +5,8 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 import { usePortalContainer } from '@/lib/portal-container';
+import { SheetContentContext } from './sheet-content-context';
+import { SheetResizeHandle } from './sheet-resize-handle';
 
 // Initial version ported from `@acronis-platform/shadcn-uikit`'s `sheet`
 // (packages/ui-legacy/src/components/ui/sheet.tsx). A modal side panel — the
@@ -87,6 +89,10 @@ export interface SheetContentProps
   portalContainer?: DialogPrimitive.Portal.Props['container'];
   /** Keep the content mounted while closed (Base UI `Portal` prop). */
   keepMounted?: DialogPrimitive.Portal.Props['keepMounted'];
+  /** Enable drag and keyboard resizing for a right-edge sheet. */
+  resizable?: boolean;
+  /** Localized accessible name for the resize handle. */
+  resizeLabel?: string;
 }
 
 const SheetContent = React.forwardRef<
@@ -101,20 +107,55 @@ const SheetContent = React.forwardRef<
       portal = true,
       portalContainer,
       keepMounted,
+      resizable = false,
+      resizeLabel = 'Resize sheet',
+      id,
+      style,
       ...props
     },
     ref
   ) => {
     const ctxContainer = usePortalContainer();
     const resolvedContainer = portalContainer ?? ctxContainer;
+    const generatedId = React.useId();
+    const [width, setWidth] = React.useState<number | null>(null);
+    const canResize = resizable && (side ?? 'right') === 'right';
+    const popupId = id ?? generatedId;
+    const resizeStyle = {
+      minWidth: 'min(384px, 100vw)',
+      ...(width === null ? {} : { width, maxWidth: '100vw' }),
+    };
+    const popupStyle = canResize
+      ? typeof style === 'function'
+        ? (state: DialogPrimitive.Popup.State) => ({
+            ...style(state),
+            ...resizeStyle,
+          })
+        : { ...style, ...resizeStyle }
+      : style;
 
     const popup = (
       <DialogPrimitive.Popup
         ref={ref}
-        className={cn(sheetVariants({ side }), className)}
+        id={canResize ? popupId : id}
+        style={popupStyle}
+        className={cn(
+          sheetVariants({ side }),
+          canResize && 'transition-none',
+          className
+        )}
         {...props}
       >
-        {children}
+        <SheetContentContext.Provider value>
+          {children}
+        </SheetContentContext.Provider>
+        {canResize && (
+          <SheetResizeHandle
+            label={resizeLabel}
+            controls={popupId}
+            onWidthChange={setWidth}
+          />
+        )}
       </DialogPrimitive.Popup>
     );
 

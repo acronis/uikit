@@ -16,6 +16,13 @@ part family is re-exported under `Details*` (`Details`, `DetailsContent`,
 `DetailsHeader`, `DetailsTitle`, `DetailsBody`, `DetailsFooter`, …). New code
 should prefer `Sheet`.
 
+## Optional resizing
+
+Set `resizable` on a right-edge `SheetContent` to let users drag its left edge
+or resize it with the keyboard. Resizing is off by default and does not apply
+to other sides. Supply `resizeLabel` when the default English accessible name
+needs localization.
+
 ## When to use
 
 - Inspecting or editing the details of a selected item (a row, a workload) beside
@@ -30,18 +37,19 @@ should prefer `Sheet`.
 
 ## Parts
 
-| Part               | Element | Purpose                                     |
-| ------------------ | ------- | ------------------------------------------- |
-| `Sheet`            | —       | Root; owns open state (`Details`).          |
-| `SheetTrigger`     | button  | Opens the sheet (polymorphic via `render`). |
-| `SheetContent`     | div     | The portaled panel; `side` picks the edge.  |
-| `SheetHeader`      | div     | Title + close bar.                          |
-| `SheetTitle`       | h2      | Accessible name.                            |
-| `SheetCloseButton` | button  | Dismiss (×) button.                         |
-| `SheetBody`        | div     | Scrollable content region.                  |
-| `SheetDescription` | p       | Supporting text.                            |
-| `SheetFooter`      | div     | Right-aligned action bar.                   |
-| `SheetClose`       | button  | Any element that dismisses (polymorphic).   |
+| Part                 | Element | Purpose                                     |
+| -------------------- | ------- | ------------------------------------------- |
+| `Sheet`              | —       | Root; owns open state (`Details`).          |
+| `SheetTrigger`       | button  | Opens the sheet (polymorphic via `render`). |
+| `SheetContent`       | div     | The portaled panel; `side` picks the edge.  |
+| `SheetHeader`        | div     | Title + close bar.                          |
+| `SheetContextHeader` | div     | Breadcrumbs, controls, subject and badges.  |
+| `SheetTitle`         | h2      | Accessible name.                            |
+| `SheetCloseButton`   | button  | Dismiss (×) button.                         |
+| `SheetBody`          | div     | Scrollable content region.                  |
+| `SheetDescription`   | p       | Supporting text.                            |
+| `SheetFooter`        | div     | Right-aligned action bar.                   |
+| `SheetClose`         | button  | Any element that dismisses (polymorphic).   |
 
 ## Example
 
