@@ -4,7 +4,7 @@ description: A modal side panel anchored to a screen edge — for detail views a
 ---
 
 import { DemoReact } from "@/components/DemoReact";
-import { SheetDemo } from "@/components/demos-react/sheet";
+import { SheetDemo, SheetContextHeaderDemo } from "@/components/demos-react/sheet";
 
 ## Usage
 
@@ -58,6 +58,57 @@ design-pending v1 themed on the shared semantic tokens like the Dialog family.
 <SheetContent side="left"> … </SheetContent>
 ```
 
+## Two-row context header
+
+Opt into `SheetContextHeader` when the sheet needs both a navigation trail and
+a separate subject heading. Compose the first row with `Breadcrumb` and sheet
+controls. Pass one or more `Tag` elements in `badges`; they wrap beside or
+below the heading when space is tight. Use links for ancestor destinations or
+buttons for actions, and mark the last crumb as the current step.
+Existing `SheetHeader` and `DetailsHeader` stay single-row.
+
+<DemoReact>
+  <SheetContextHeaderDemo />
+</DemoReact>
+
+```tsx
+<SheetContent>
+  <SheetContextHeader
+    breadcrumbs={workloadBreadcrumbs}
+    title="APX-SALES-WS33"
+    badges={<Tag>Administrator</Tag>}
+    actions={<SheetCloseButton />}
+  />
+  <SheetBody>…</SheetBody>
+</SheetContent>
+```
+
+Inside `SheetContent`, the non-empty subject heading automatically names the
+dialog; breadcrumbs and badges are excluded. A host that supplies its own sheet
+container can use this header without a `Sheet` root, supply its own controls,
+and connect the host's accessible name to the heading using `titleId`.
+Truncated headings expose their full text through the native `title` attribute.
+
+## Resizable right sheet
+
+Opt in with `resizable` on a right-edge `SheetContent` to drag its left edge.
+The width is limited to 384px or the viewport width, whichever is smaller, and
+cannot exceed the viewport. The edge shows a resize cursor and also supports
+Left and Right arrow keys.
+Pass a localized `resizeLabel` when the default English label is unsuitable.
+Other sides and sheets without `resizable` are unchanged. The context-header
+demo above has resizing enabled.
+
+```tsx
+<SheetContent resizable resizeLabel="Resize details">
+  <SheetHeader>
+    <SheetTitle>Workload details</SheetTitle>
+    <SheetCloseButton />
+  </SheetHeader>
+  <SheetBody>…</SheetBody>
+</SheetContent>
+```
+
 ## Preset: `SheetDetails`
 
 For the common "details of the selected item" panel, use the **`SheetDetails`**
@@ -94,4 +145,12 @@ The root `Sheet` (and `Details`) forwards the Base UI Dialog root props
 <AutoTypeTable
   path="../../packages/ui-react/src/components/ui/sheet/sheet.docs.ts"
   name="SheetContentProps"
+/>
+
+`SheetContextHeader` accepts the following props in addition to standard
+`div` attributes:
+
+<AutoTypeTable
+  path="../../packages/ui-react/src/components/ui/sheet/sheet.docs.ts"
+  name="SheetContextHeaderProps"
 />

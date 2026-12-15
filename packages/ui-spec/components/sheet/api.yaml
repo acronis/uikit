@@ -30,6 +30,16 @@ contract:
       description: >-
         Screen edge the panel anchors to and slides in from (on the content
         part). Left/right are full-height; top/bottom are full-width.
+    - name: resizable
+      type: boolean
+      required: false
+      default: false
+      description: Enable drag and keyboard resizing for right-edge content.
+    - name: resize-label
+      type: string
+      required: false
+      description: >-
+        Localized accessible name for the resize handle (React: `resizeLabel`).
     - name: portal
       type: boolean
       required: false
@@ -47,6 +57,16 @@ contract:
         other primitive parts — replaces the rendered element with another
         component (e.g. render the trigger as a Button) while merging props.
         React-only; other frameworks use their own polymorphism.
+    - name: title
+      type: string
+      required: false
+      description: Required subject heading when using the context header.
+    - name: title-id
+      type: string
+      required: false
+      description: >-
+        Optional context heading ID. A standalone host can reference it from
+        its container's accessible name (React: `titleId`).
 
   events:
     - name: open-change
@@ -59,8 +79,16 @@ contract:
     - name: default
       description: >-
         The composed sheet. Author it from the parts: an optional trigger, plus
-        the content (panel) wrapping an optional header (title + close), a body
-        (with a description), and an optional footer for actions.
+        the content (panel) wrapping an optional header, a body (with a
+        description), and an optional footer for actions. Use the default
+        title-and-close header or opt into a context header with breadcrumb
+        navigation and controls above a subject heading and optional badges.
+    - name: breadcrumbs
+      description: Navigation trail in the context header.
+    - name: badges
+      description: Optional tags or badges beside the context heading.
+    - name: actions
+      description: Optional controls in the context header.
 
   methods: []
 
@@ -69,9 +97,9 @@ adapters:
     component: Sheet
     status: implemented
     import: >-
-      import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetTitle,
-      SheetCloseButton, SheetBody, SheetDescription, SheetFooter } from
-      '@acronis-platform/ui-react'
+      import { Sheet, SheetTrigger, SheetContent, SheetHeader, SheetContextHeader,
+      SheetTitle, SheetCloseButton, SheetBody, SheetDescription, SheetFooter }
+      from '@acronis-platform/ui-react'
     example: |
       <Sheet>
         <SheetTrigger render={<Button variant="secondary">Open details</Button>} />

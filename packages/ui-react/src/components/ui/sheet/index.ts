@@ -15,6 +15,11 @@ export {
   type SheetContentProps,
 } from './sheet';
 
+export {
+  SheetContextHeader,
+  type SheetContextHeaderProps,
+} from './sheet-context-header';
+
 // The `SheetDetails` preset — the easy path that *is* the sheet-detail-panel
 // usage pattern (header + content-state body + actions).
 export {

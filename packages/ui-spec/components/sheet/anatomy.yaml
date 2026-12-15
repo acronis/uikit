@@ -19,6 +19,8 @@ schematic: |
                                       +========================+
      root    -> bg-muted (surface-secondary) panel + shadow, edge border
      header / footer -> bg-background (surface-primary) bars, border-border
+     context-header -> alternative two-row header with breadcrumbs and badges
+     resize-handle -> optional draggable left edge of a right sheet
      close   -> times icon, text-muted-foreground → hover text-foreground
      side    -> top | right (default) | bottom | left (slides in from that edge)
 
@@ -39,14 +41,27 @@ parts:
     optional: true
   - id: header
     description: >-
-      Top bar holding the title and close button. White surface
+      Default top bar holding the title and close button. White surface
       (`bg-background`) with a bottom divider.
     element: div
     optional: true
+  - id: context-header
+    description: >-
+      Alternative top bar with a breadcrumb trail and controls on the first row,
+      and a subject heading and optional wrapping badges on the second.
+    element: div
+    optional: true
+  - id: resize-handle
+    description: >-
+      Optional focusable separator on the left edge of a resizable right sheet.
+    element: div
+    role: separator
+    optional: true
   - id: title
     description: >-
-      The sheet's accessible name (Base UI `Dialog.Title`), wired to
-      `aria-labelledby`. Uses `text-foreground`.
+      The sheet's accessible name: either `SheetTitle` or the context header's
+      subject heading, registered with Base UI `Dialog.Title` inside the sheet.
+      A context header outside `SheetContent` renders a plain heading instead.
     element: h2
   - id: close
     description: >-

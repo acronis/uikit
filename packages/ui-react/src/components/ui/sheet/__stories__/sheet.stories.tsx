@@ -1,6 +1,17 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { UserIcon } from '@acronis-platform/icons-react/stroke-mono';
 
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '../../breadcrumb';
 import { Button } from '../../button';
+import { Tag } from '../../tag';
+import { SheetContextHeader } from '../sheet-context-header';
 import {
   Sheet,
   SheetBody,
@@ -45,7 +56,10 @@ const meta = {
     onOpenChange: {
       control: false,
       description: 'Fires when the sheet opens or closes.',
-      table: { type: { summary: '(open, eventDetails) => void' }, category: 'Events' },
+      table: {
+        type: { summary: '(open, eventDetails) => void' },
+        category: 'Events',
+      },
     },
     // `side` is a `SheetContent` prop (not a Sheet root prop) — see the per-side
     // stories and the API reference.
@@ -80,7 +94,9 @@ const PanelBody = () => (
 export const Default: Story = {
   render: () => (
     <Sheet defaultOpen>
-      <SheetTrigger render={<Button variant="secondary">Open details</Button>} />
+      <SheetTrigger
+        render={<Button variant="secondary">Open details</Button>}
+      />
       <SheetContent>
         <SheetHeader>
           <SheetTitle>Workload details</SheetTitle>
@@ -91,6 +107,93 @@ export const Default: Story = {
           <SheetClose render={<Button variant="ghost">Close</Button>} />
           <Button>Edit</Button>
         </SheetFooter>
+      </SheetContent>
+    </Sheet>
+  ),
+};
+
+export const Resizable: Story = {
+  render: () => (
+    <Sheet defaultOpen>
+      <SheetContent resizable>
+        <SheetHeader>
+          <SheetTitle>Workload details</SheetTitle>
+          <SheetCloseButton />
+        </SheetHeader>
+        <PanelBody />
+      </SheetContent>
+    </Sheet>
+  ),
+};
+
+export const ContextHeader: Story = {
+  render: () => (
+    <Sheet defaultOpen>
+      <SheetContent>
+        <SheetContextHeader
+          title="APX-SALES-WS33"
+          breadcrumbs={
+            <Breadcrumb aria-label="Workload navigation">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<SheetClose />}>
+                    All devices
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<SheetClose />}>
+                    APX-SALES-WS33
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>PowerShell</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          }
+          badges={<Tag icon={<UserIcon size={16} />}>Administrator</Tag>}
+          actions={<SheetCloseButton />}
+        />
+        <PanelBody />
+      </SheetContent>
+    </Sheet>
+  ),
+};
+
+export const ContextHeaderWithTags: Story = {
+  render: () => (
+    <Sheet defaultOpen>
+      <SheetContent className="w-full sm:max-w-3xl">
+        <SheetContextHeader
+          title="APX-SALES-WS33"
+          breadcrumbs={
+            <Breadcrumb aria-label="Workload navigation">
+              <BreadcrumbList>
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<SheetClose />}>
+                    All devices
+                  </BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>APX-SALES-WS33</BreadcrumbPage>
+                </BreadcrumbItem>
+              </BreadcrumbList>
+            </Breadcrumb>
+          }
+          badges={
+            <>
+              <Tag>Apex Innovations</Tag>
+              <Tag>Windows computer</Tag>
+              <Tag variant="success">Online</Tag>
+              <Tag variant="critical">Critical</Tag>
+            </>
+          }
+          actions={<SheetCloseButton />}
+        />
+        <PanelBody />
       </SheetContent>
     </Sheet>
   ),

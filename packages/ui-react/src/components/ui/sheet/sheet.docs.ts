@@ -1,4 +1,5 @@
 import type * as React from 'react';
+import type { SheetContextHeaderProps as RuntimeSheetContextHeaderProps } from './sheet-context-header';
 
 // Curated prop surface for the docs `<AutoTypeTable>`. `SheetContent` in sheet.tsx
 // extends Base UI's `Dialog.Popup` props, which expand to a large, noisy table;
@@ -21,7 +22,20 @@ export interface SheetContentProps {
   portalContainer?: HTMLElement | null;
   /** Keep the content mounted while closed. */
   keepMounted?: boolean;
+  /** Enable drag and keyboard resizing for a right-edge sheet (default false). */
+  resizable?: boolean;
+  /** Localized accessible name for the resize handle. */
+  resizeLabel?: string;
   /** Extra classes merged onto the panel. */
   className?: string;
   children?: React.ReactNode;
+}
+
+/** Props for the optional two-row context header. */
+export interface SheetContextHeaderProps extends Pick<
+  RuntimeSheetContextHeaderProps,
+  'breadcrumbs' | 'title' | 'badges' | 'actions' | 'titleId'
+> {
+  /** Extra classes merged onto the header. */
+  className?: RuntimeSheetContextHeaderProps['className'];
 }
