@@ -211,6 +211,10 @@ export const PopupShadowOverrides: Story = {
           label: 'Custom shadow size',
           className: 'shadow-[0_1px_2px_black]',
         },
+        {
+          label: 'Token shadow size',
+          className: 'shadow-[var(--ui-shadow-sm)]',
+        },
       ].map(({ label, className }) => (
         <InputSelect key={label} items={fruitItems}>
           <InputSelectTrigger aria-label={label}>
@@ -229,30 +233,49 @@ export const PopupShadowOverrides: Story = {
       <span
         hidden
         data-testid="colored-shadow"
-        className="shadow-[0_16px_32px_0_black] shadow-[color:var(--ui-focus-primary)]"
+        className="shadow-[color:var(--ui-focus-primary)]"
       />
       <span
         hidden
         data-testid="custom-shadow"
         className="shadow-[0_1px_2px_black]"
       />
+      <span
+        hidden
+        data-testid="token-shadow"
+        className="[box-shadow:var(--ui-shadow-sm)]"
+      />
     </>
   ),
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    for (const [label, reference] of [
-      ['Default shadow', 'theme-shadow'],
-      ['Custom shadow color', 'colored-shadow'],
-      ['Custom shadow size', 'custom-shadow'],
+    const { boxShadow: themeShadow } = getComputedStyle(
+      canvas.getByTestId('theme-shadow')
+    );
+    const geometry = themeShadow.match(/(?: -?[\d.]+px){4}$/)?.[0];
+    expect(geometry).toBeDefined();
+    const coloredReference = canvas.getByTestId('colored-shadow');
+    coloredReference.style.boxShadow = `${geometry} var(--tw-shadow-color)`;
+
+    for (const [label, expected] of [
+      ['Default shadow', themeShadow],
+      ['Custom shadow color', getComputedStyle(coloredReference).boxShadow],
+      [
+        'Custom shadow size',
+        getComputedStyle(canvas.getByTestId('custom-shadow')).boxShadow,
+      ],
+      [
+        'Token shadow size',
+        getComputedStyle(canvas.getByTestId('token-shadow')).boxShadow,
+      ],
     ]) {
       await userEvent.click(canvas.getByRole('combobox', { name: label }));
       const popup = await body.findByRole('listbox');
-      const expected = getComputedStyle(
-        canvas.getByTestId(reference)
-      ).boxShadow;
       expect(expected).not.toBe('none');
-      expect(getComputedStyle(popup).boxShadow.endsWith(expected)).toBe(true);
+      expect(getComputedStyle(popup).boxShadow.slice(-expected.length)).toBe(
+        expected
+      );
       await userEvent.keyboard('{Escape}');
       await waitFor(() =>
         expect(body.queryByRole('listbox')).not.toBeInTheDocument()
