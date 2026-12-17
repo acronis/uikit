@@ -293,8 +293,7 @@ const InputSelectContent = React.forwardRef<
                 ]
               : 'rounded-[var(--ui-input-select-dropdown-container-border-radius)] border border-[var(--ui-input-select-dropdown-container-border-color)] bg-[var(--ui-input-select-dropdown-container-color)]',
             fieldShadow ??
-              (!isPopoverStyled &&
-                'ui-input-select-popup-shadow shadow-(--input-select-popup-shadow)'),
+              (!isPopoverStyled && 'ui-input-select-popup-shadow'),
             className
           )}
           {...props}

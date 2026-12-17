@@ -78,15 +78,18 @@
    that for the `dark:` variant. */
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* Keep the full theme token as the default. A Tailwind shadow color utility
-   defines --tw-shadow-color, enabling the same MD geometry with that color. */
-@utility ui-input-select-popup-shadow {
-  --input-select-popup-colored-shadow: 0px 16px 32px 0px
-    var(--tw-shadow-color);
-  --input-select-popup-shadow: var(
-    --input-select-popup-colored-shadow,
-    var(--ui-shadow-md)
-  );
+/* Put the default below caller utilities in the cascade so token-valued
+   shadow overrides win regardless of Tailwind's utility order. */
+@layer components {
+  .ui-input-select-popup-shadow {
+    --input-select-popup-colored-shadow: 0px 16px 32px 0px
+      var(--tw-shadow-color);
+    --input-select-popup-shadow: var(
+      --input-select-popup-colored-shadow,
+      var(--ui-shadow-md)
+    );
+    @apply shadow-(--input-select-popup-shadow);
+  }
 }
 
 /* Indeterminate Progress bar: a sliding indicator with no known completion.
