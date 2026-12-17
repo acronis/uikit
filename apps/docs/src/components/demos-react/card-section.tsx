@@ -61,7 +61,7 @@ export function CardSectionDemo() {
   return (
     <Card className="w-[560px]">
       <CardHeader title="Workload" />
-      <CardContent className="p-0 pb-4">
+      <CardContent className="px-0">
         <CardSection
           variant="list"
           hasHeader
@@ -103,7 +103,7 @@ export function CardSectionNestedCardDemo() {
   return (
     <Card className="w-[560px]">
       <CardHeader title="Backup plan" />
-      <CardContent className="p-0 pb-4">
+      <CardContent className="px-0">
         <CardSection
           variant="card-primary"
           hasHeader
