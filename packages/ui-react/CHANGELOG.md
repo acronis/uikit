@@ -1,5 +1,17 @@
 # @acronis-platform/ui-react
 
+## 7.3.0
+
+### Minor Changes
+
+- [#813](https://github.com/acronis/uikit/pull/813) [`36e8f6c`](https://github.com/acronis/uikit/commit/36e8f6cd126c5f596708cfabe5905ce2e4b6cd1b) Thanks [@mjollneer](https://github.com/mjollneer)! - Add `SheetContextHeader`, an opt-in two-row sheet header with breadcrumb, subject title, wrapping tags, and action slots. Inside `SheetContent`, its subject heading automatically names the dialog; standalone hosts can provide their own accessible-name wiring. Existing `SheetHeader` and `DetailsHeader` are unchanged.
+
+  Add opt-in mouse, touch, and keyboard resizing for right-edge `SheetContent`; existing sheets remain unchanged.
+
+### Patch Changes
+
+- [#815](https://github.com/acronis/uikit/pull/815) [`a17e823`](https://github.com/acronis/uikit/commit/a17e8237f55e8b402c97c3c1ec037ff2a232fe5b) Thanks [@serg-sab](https://github.com/serg-sab)! - Use the theme's `--ui-shadow-md` token for the default InputSelect dropdown shadow while preserving caller-provided shadow colors and sizes.
+
 ## 7.2.0
 
 ### Minor Changes
