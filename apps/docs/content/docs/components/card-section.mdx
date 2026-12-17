@@ -54,13 +54,14 @@ to a real `<section>` landmark when the grouping warrants one.
   <CardSectionDemo />
 </DemoReact>
 
-Stack sections in a `CardContent` with its own padding removed — each section
-brings its own inset:
+Set `className="px-0"` on `CardContent` to keep its bottom padding and let
+each section control its horizontal inset. The `table-actions` variant lets
+the table span the full card width.
 
 ```tsx
 <Card>
   <CardHeader title="Workload" />
-  <CardContent className="p-0 pb-4">
+  <CardContent className="px-0">
     <CardSection
       variant="list"
       hasHeader
