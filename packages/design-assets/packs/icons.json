@@ -1,7 +1,7 @@
 {
   "$schema": "../schemas/pack.schema.json",
   "name": "icons",
-  "version": "3.0.0",
+  "version": "3.1.0",
   "$type": "vector",
   "values": {
     "16": {
@@ -224,6 +224,41 @@
             "legacyNames": []
           }
         },
+        "ComplianceCan": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ComplianceCan.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": ["logo", "compliance standards", "brand", "canada"],
+            "legacyNames": []
+          }
+        },
+        "ComplianceDora": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ComplianceDora.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": [
+              "logo",
+              "compliance standards",
+              "brand",
+              "dora",
+              "digital",
+              "operational",
+              "resilience",
+              "act"
+            ],
+            "legacyNames": []
+          }
+        },
         "ComplianceE8": {
           "values": {
             "24": {
@@ -263,6 +298,40 @@
             "legacyNames": ["hipaa--16", "hipaa--24"]
           }
         },
+        "ComplianceIso": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ComplianceIso.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": ["logo", "compliance standards", "brand", "iso"],
+            "legacyNames": []
+          }
+        },
+        "ComplianceNcsc": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ComplianceNcsc.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": [
+              "logo",
+              "compliance standards",
+              "brand",
+              "national",
+              "cyber",
+              "security",
+              "center"
+            ],
+            "legacyNames": []
+          }
+        },
         "ComplianceNis2": {
           "values": {
             "24": {
@@ -289,6 +358,26 @@
             "legacyNames": []
           }
         },
+        "ComplianceNzism": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ComplianceNzism.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": [
+              "logo",
+              "compliance standards",
+              "brand",
+              "nz",
+              "newzealand",
+              "manual"
+            ],
+            "legacyNames": []
+          }
+        },
         "CompliancePci": {
           "values": {
             "24": {
@@ -300,6 +389,44 @@
             "category": ["Solid"],
             "tags": ["logo", "compliance standards", "brand"],
             "legacyNames": ["pci--16", "pci--24"]
+          }
+        },
+        "ComplianceSgCsa": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ComplianceSgCsa.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": [
+              "logo",
+              "compliance standards",
+              "brand",
+              "singapore",
+              "csa"
+            ],
+            "legacyNames": []
+          }
+        },
+        "ComplianceSoc2": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ComplianceSoc2.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": [
+              "logo",
+              "compliance standards",
+              "brand",
+              "soc2",
+              "directive"
+            ],
+            "legacyNames": []
           }
         },
         "Cpoc": {
@@ -326,6 +453,19 @@
             "category": ["Solid"],
             "tags": ["logo", "cloud", "storage", "brand"],
             "legacyNames": ["dropbox--24", "dropbox--16"]
+          }
+        },
+        "Egnyte": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/Egnyte.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": ["logo", "cloud", "storage", "brand"],
+            "legacyNames": []
           }
         },
         "Google": {
@@ -864,6 +1004,19 @@
             "category": ["Solid"],
             "tags": ["logo", "cloud", "storage", "brand"],
             "legacyNames": ["minio--32"]
+          }
+        },
+        "Morpheus": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/Morpheus.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Solid"],
+            "tags": ["logo", "virtualization", "brand", "hpe", "hp enterprise"],
+            "legacyNames": []
           }
         },
         "Nutanix": {
@@ -2999,6 +3152,19 @@
             "legacyNames": ["expand-menu--16", "chevron-double-right--16"]
           }
         },
+        "Circle": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/Circle.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Shapes"],
+            "tags": ["empty", "step", "progress", "off", "zero"],
+            "legacyNames": []
+          }
+        },
         "CircleArrowDown": {
           "values": {
             "24": {
@@ -3182,6 +3348,19 @@
             ]
           }
         },
+        "CircleDashed": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/CircleDashed.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Shapes"],
+            "tags": ["pending", "dot", "progress", "issue", "draft"],
+            "legacyNames": []
+          }
+        },
         "CircleDollar": {
           "values": {
             "24": {
@@ -3249,12 +3428,10 @@
             "category": ["Shapes"],
             "tags": ["alert", "information", "tooltip"],
             "legacyNames": [
-              "tooltip--16",
               "info-circle-small--16",
               "info-circle-o--16",
               "info-circle--16",
-              "info-ab--32",
-              "info-tooltip--16"
+              "info-ab--32"
             ]
           }
         },
@@ -5698,6 +5875,32 @@
             "legacyNames": ["checkbox-list--32", "tasks--32"]
           }
         },
+        "ListCollapse": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ListCollapse.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Shapes"],
+            "tags": ["list", "collapse", "chevrons"],
+            "legacyNames": []
+          }
+        },
+        "ListExpand": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/ListExpand.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Shapes"],
+            "tags": ["list", "expand", "chevrons"],
+            "legacyNames": []
+          }
+        },
         "ListFolderTree": {
           "values": {
             "24": {
@@ -6775,7 +6978,7 @@
           "platforms": ["PD"],
           "metadata": {
             "category": ["Symbols"],
-            "tags": ["network", "vlan", "virtual"],
+            "tags": ["network", "vlan", "virtual", "condition"],
             "legacyNames": [
               "vlan--24",
               "virtual-network--16",
@@ -8360,7 +8563,8 @@
               "streaming",
               "tvos",
               "recording",
-              "file"
+              "file",
+              "set top box"
             ],
             "legacyNames": [
               "devices-mediabox--24",
@@ -9201,6 +9405,27 @@
             ]
           }
         },
+        "CircleClockYellow": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/CircleClockYellow.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Multicolor"],
+            "tags": [
+              "alert",
+              "status",
+              "notification",
+              "in progress",
+              "delayed",
+              "pending",
+              "time"
+            ],
+            "legacyNames": []
+          }
+        },
         "CircleInfoBlue": {
           "values": {
             "24": {
@@ -9270,6 +9495,19 @@
             "category": ["Multicolor"],
             "tags": ["status", "ticket", "response", "received"],
             "legacyNames": []
+          }
+        },
+        "CircleSmallInfoGray": {
+          "values": {
+            "24": {
+              "$file": "./packs/icons/CircleSmallInfoGray.svg"
+            }
+          },
+          "platforms": ["PD"],
+          "metadata": {
+            "category": ["Multicolor"],
+            "tags": ["information", "tooltip"],
+            "legacyNames": ["tooltip--16", "info-tooltip--16"]
           }
         },
         "CircleStopRed": {
@@ -9462,7 +9700,7 @@
           "metadata": {
             "category": ["Multicolor"],
             "tags": ["alert", "status", "notification", "multiple"],
-            "legacyNames": ["multiple-mix--32", "multiple--16"]
+            "legacyNames": ["multiple-mix--32", "multiple--16", "CirclesMulti"]
           }
         },
         "TriangleWarningYellow": {
