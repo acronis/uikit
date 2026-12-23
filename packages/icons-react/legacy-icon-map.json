@@ -10,8 +10,8 @@
     ],
     "counts": {
       "total": 1144,
-      "mapped": 1078,
-      "colored": 52,
+      "mapped": 1077,
+      "colored": 53,
       "unresolved": 14
     }
   },
@@ -9716,16 +9716,6 @@
         "solid-multi": null
       }
     },
-    "TooltipIcon": {
-      "asset": "CircleInfo",
-      "source": "tooltip--16",
-      "variants": {
-        "stroke-mono": "CircleInfoIcon",
-        "solid-mono": null,
-        "stroke-multi": null,
-        "solid-multi": null
-      }
-    },
     "TotalStorageIcon": {
       "asset": "Sigma",
       "source": "total-storage",
@@ -11155,6 +11145,14 @@
       "source": "time-tray--16",
       "multi": {
         "stroke-multi": "CircleClockBlueIcon"
+      },
+      "note": "colored glyph — no monochrome equivalent; keep multicolor or pick a mono base + a color className. Do not silently flatten status color."
+    },
+    "TooltipIcon": {
+      "asset": "CircleSmallInfoGray",
+      "source": "tooltip--16",
+      "multi": {
+        "stroke-multi": "CircleSmallInfoGrayIcon"
       },
       "note": "colored glyph — no monochrome equivalent; keep multicolor or pick a mono base + a color className. Do not silently flatten status color."
     },
