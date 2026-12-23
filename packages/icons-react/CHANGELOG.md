@@ -1,5 +1,17 @@
 # @acronis-platform/icons-react
 
+## 2.2.0
+
+### Minor Changes
+
+- [#817](https://github.com/acronis/uikit/pull/817) [`15e4dda`](https://github.com/acronis/uikit/commit/15e4ddacdff12f152156c66bf5c87ff0ac9e3813) Thanks [@ivangarbev](https://github.com/ivangarbev)! - Added icon components for the 15 icons newly synced into `@acronis-platform/design-assets`:
+  `ComplianceCanIcon`, `ComplianceDoraIcon`, `ComplianceIsoIcon`, `ComplianceNcscIcon`,
+  `ComplianceNzismIcon`, `ComplianceSgCsaIcon`, `ComplianceSoc2Icon`, `EgnyteIcon`,
+  `MorpheusIcon` (`solid-mono`); `CircleIcon`, `CircleDashedIcon`, `ListCollapseIcon`,
+  `ListExpandIcon` (`stroke-mono`); `CircleClockYellowIcon`, `CircleSmallInfoGrayIcon`
+  (`stroke-multi`). The legacy map now resolves `tooltip--16` and `info-tooltip--16` to
+  `CircleSmallInfoGrayIcon`.
+
 ## 2.1.1
 
 ### Patch Changes

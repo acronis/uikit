@@ -1,5 +1,13 @@
 # @acronis-platform/ui-react
 
+## 7.3.1
+
+### Patch Changes
+
+- Updated dependencies [[`15e4dda`](https://github.com/acronis/uikit/commit/15e4ddacdff12f152156c66bf5c87ff0ac9e3813), [`15e4dda`](https://github.com/acronis/uikit/commit/15e4ddacdff12f152156c66bf5c87ff0ac9e3813)]:
+  - @acronis-platform/design-assets@2.1.0
+  - @acronis-platform/icons-react@2.2.0
+
 ## 7.3.0
 
 ### Minor Changes
