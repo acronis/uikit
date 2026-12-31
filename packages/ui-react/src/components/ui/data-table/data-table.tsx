@@ -3,6 +3,7 @@ import {
   type DragEvent,
   Fragment,
   type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type Ref,
   useEffect,
@@ -313,6 +314,19 @@ interface DataTableOwnProps<TData> {
   bordered?: boolean;
   /** Highlight the row the user last clicked (the "current" row). */
   highlightCurrentRow?: boolean;
+  /**
+   * Called when a data row is activated by clicking it or by pressing
+   * Enter/Space on the focused row. Composes with `highlightCurrentRow` (both
+   * run). Interactive controls inside cells keep working — clicks on the
+   * built-in action cell never reach the row; for other interactive cell
+   * content (e.g. a selection checkbox), stop propagation in the cell.
+   * A no-op for rows rendered via `renderRow` (the caller owns that markup —
+   * wire the click on the returned element directly).
+   */
+  onRowClick?: (
+    row: Row<TData>,
+    event: MouseEvent<HTMLTableRowElement> | KeyboardEvent<HTMLTableRowElement>
+  ) => void;
   /** Render shared Skeleton placeholders instead of data (loading state). */
   skeleton?: boolean;
   /** Number of skeleton rows to render when `skeleton` is set (default 5). */
@@ -502,6 +516,7 @@ export function DataTable<TData, TValue = unknown>({
   striped = false,
   bordered = false,
   highlightCurrentRow = false,
+  onRowClick,
   skeleton = false,
   skeletonRows = 5,
   enableColumnResizing = false,
@@ -862,6 +877,36 @@ export function DataTable<TData, TValue = unknown>({
     setFocusedRowIndex(nextIndex);
     rowRefs.current[nextIndex]?.focus();
   };
+
+  // Keyboard equivalent of the row click: the roving-tabindex focused row is
+  // the activation target, so Enter/Space activate it the same way a click
+  // would. Space also scrolls the page by default, hence the preventDefault.
+  const handleRowActivationKeyDown = (
+    event: KeyboardEvent<HTMLTableRowElement>,
+    row: Row<TData>
+  ) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    event.preventDefault();
+    onRowClick?.(row, event);
+  };
+
+  const handleRowKeyDownWithActivation = (
+    event: KeyboardEvent<HTMLTableRowElement>,
+    rowIndex: number,
+    row: Row<TData>
+  ) => {
+    handleRowKeyDown(event, rowIndex);
+    if (onRowClick) handleRowActivationKeyDown(event, row);
+  };
+
+  const handleRowClick = (
+    event: MouseEvent<HTMLTableRowElement>,
+    row: Row<TData>
+  ) => {
+    if (highlightCurrentRow) setCurrentRowId(row.id);
+    onRowClick?.(row, event);
+  };
   // Vertical borders are opt-in; a trailing border on the last cell would
   // double up with the wrapper, so suppress it.
   const borderedClass = bordered
@@ -1171,16 +1216,14 @@ export function DataTable<TData, TValue = unknown>({
                     }}
                     tabIndex={rowIndex === activeRowIndex ? 0 : -1}
                     onFocus={() => handleRowFocus(rowIndex)}
-                    onKeyDown={(event) => handleRowKeyDown(event, rowIndex)}
                     selected={isSelected}
-                    onClick={
-                      highlightCurrentRow
-                        ? () => setCurrentRowId(row.id)
-                        : undefined
+                    onClick={(event) => handleRowClick(event, row)}
+                    onKeyDown={(event) =>
+                      handleRowKeyDownWithActivation(event, rowIndex, row)
                     }
                     className={cn(
                       'group',
-                      highlightCurrentRow && 'cursor-pointer',
+                      (highlightCurrentRow || onRowClick) && 'cursor-pointer',
                       striped &&
                         rowIndex % 2 === 1 &&
                         !isSelected &&
@@ -1206,6 +1249,10 @@ export function DataTable<TData, TValue = unknown>({
                             )}
                             className={rowBg}
                             bulkSelectionActive={bulkSelectionActive}
+                            // The overflow-actions menu is not a row
+                            // activation, so its clicks stay out of
+                            // `onRowClick`.
+                            onClick={(event) => event.stopPropagation()}
                             onMouseEnter={
                               bulkSelectionActive
                                 ? undefined

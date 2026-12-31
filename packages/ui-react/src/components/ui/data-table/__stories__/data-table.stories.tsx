@@ -137,6 +137,26 @@ export const Default: Story = {
   ),
 };
 
+export const RowActivation: Story = {
+  render: () => (
+    <DataTable
+      columns={columns}
+      data={payments}
+      // Clicking a row (or pressing Enter/Space on the focused one) is where
+      // the consumer opens the row's details; `highlightCurrentRow` composes
+      // and keeps the last-activated row tinted.
+      highlightCurrentRow
+      onRowClick={() => {}}
+      renderRowActions={(row) => (
+        <DropdownMenuGroup>
+          <DropdownMenuItem>Edit {row.original.email}</DropdownMenuItem>
+          <DropdownMenuItem>Delete</DropdownMenuItem>
+        </DropdownMenuGroup>
+      )}
+    />
+  ),
+};
+
 export const SkeletonLoading: Story = {
   render: () => (
     <DataTable
