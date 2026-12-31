@@ -46,6 +46,15 @@ export interface DataTableProps {
   bordered?: boolean;
   /** Highlight the row the user last clicked (the "current" row). */
   highlightCurrentRow?: boolean;
+  /**
+   * Called when a data row is activated by clicking it or by pressing
+   * Enter/Space on the focused row. Composes with `highlightCurrentRow`. The
+   * built-in action cell never triggers it; other interactive cell content
+   * should stop propagation in the cell. A no-op for rows rendered via
+   * `renderRow`. The event is a `MouseEvent` for clicks and a
+   * `KeyboardEvent` for Enter/Space activation.
+   */
+  onRowClick?: (row: unknown, event: unknown) => void;
   /** Render shared Skeleton placeholders instead of data (loading state). */
   skeleton?: boolean;
   /** Number of skeleton rows to render when `skeleton` is set (default 5). */

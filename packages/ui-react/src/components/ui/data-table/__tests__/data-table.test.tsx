@@ -1398,6 +1398,107 @@ describe('DataTable presentational features', () => {
     await userEvent.click(row);
     expect(classes(row)).toContain(current);
   });
+
+  describe('onRowClick', () => {
+    it('calls onRowClick with the clicked row and the event', async () => {
+      const onRowClick = vi.fn();
+      render(
+        <DataTable
+          columns={columns}
+          data={data.slice(0, 3)}
+          onRowClick={onRowClick}
+        />
+      );
+      const row = screen.getByText('user2@example.com').closest('tr')!;
+      await userEvent.click(row);
+      expect(onRowClick).toHaveBeenCalledTimes(1);
+      expect(onRowClick.mock.calls[0][0].original).toEqual(data[1]);
+      expect(onRowClick.mock.calls[0][1]).toBeInstanceOf(Object);
+    });
+
+    it('composes with highlightCurrentRow', async () => {
+      const onRowClick = vi.fn();
+      render(
+        <DataTable
+          columns={columns}
+          data={data.slice(0, 3)}
+          highlightCurrentRow
+          onRowClick={onRowClick}
+        />
+      );
+      const row = screen.getByText('user2@example.com').closest('tr')!;
+      await userEvent.click(row);
+      expect(onRowClick).toHaveBeenCalledTimes(1);
+      expect(row.className.split(/\s+/)).toContain(
+        'bg-[var(--ui-table-data-row-color-active)]'
+      );
+    });
+
+    it('paints a pointer cursor on the rows only when set', () => {
+      const { rerender } = render(
+        <DataTable columns={columns} data={data.slice(0, 3)} />
+      );
+      const row = screen.getByText('user1@example.com').closest('tr')!;
+      expect(row.className).not.toContain('cursor-pointer');
+
+      rerender(
+        <DataTable
+          columns={columns}
+          data={data.slice(0, 3)}
+          onRowClick={() => {}}
+        />
+      );
+      expect(row.className).toContain('cursor-pointer');
+    });
+
+    it('activates the focused row on Enter and Space', async () => {
+      const onRowClick = vi.fn();
+      const user = userEvent.setup();
+      render(
+        <DataTable
+          columns={columns}
+          data={data.slice(0, 3)}
+          onRowClick={onRowClick}
+        />
+      );
+      const rowsEls = screen.getAllByRole('row').slice(1);
+      rowsEls[0].focus();
+
+      await user.keyboard('{Enter}');
+      expect(onRowClick).toHaveBeenCalledTimes(1);
+      expect(onRowClick.mock.calls[0][0].original.id).toBe('r1');
+
+      await user.keyboard('{ArrowDown}');
+      await user.keyboard('{ }');
+      expect(onRowClick).toHaveBeenCalledTimes(2);
+      expect(onRowClick.mock.calls[1][0].original.id).toBe('r2');
+    });
+
+    it('does not fire from clicks on the built-in action cell', async () => {
+      const onRowClick = vi.fn();
+      render(
+        <DataTable
+          columns={columns}
+          data={data.slice(0, 3)}
+          onRowClick={onRowClick}
+          renderRowActions={() => <button>Edit</button>}
+        />
+      );
+      await userEvent.click(
+        screen.getAllByRole('button', { name: 'Row actions' })[1]
+      );
+      expect(onRowClick).not.toHaveBeenCalled();
+
+      // A click on the row's data cells still activates the row.
+      await userEvent.click(screen.getByText('user1@example.com'));
+      expect(onRowClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('is not called when not provided', async () => {
+      render(<DataTable columns={columns} data={data.slice(0, 3)} />);
+      await userEvent.click(screen.getByText('user1@example.com'));
+    });
+  });
 });
 
 describe('DataTable keyboard-focusable rows', () => {
